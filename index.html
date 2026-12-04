@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Job Hunt Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F8F8; --card:#FFFFFF; --fg:#0F2E2B; --muted:#4B5D63; --line:#D7E4E3; --soft:#E8F1F1;
+  --primary:#0F766E; --primary-soft:#CCFBF1; --on-primary:#FFFFFF;
+  --accent:#C2410C; --accent-soft:#FFEDD5; --ok:#15803D; --ok-soft:#DCFCE7; --warn:#B45309; --warn-soft:#FEF3C7;
+  --bad:#B91C1C; --bad-soft:#FEE2E2; --info:#1D4ED8; --info-soft:#DBEAFE;
+  --c1:#0F766E; --c2:#14B8A6; --c3:#0EA5E9; --c4:#6366F1; --c5:#F59E0B; --c6:#EA580C; --c7:#DB2777;
+  --radius:10px; --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --dur:160ms;
+}
+[data-theme="dark"]{
+  --bg:#0A1214; --card:#101B1E; --fg:#E3F1EF; --muted:#9FB3B6; --line:#1F3236; --soft:#16262A;
+  --primary:#2DD4BF; --primary-soft:#123A37; --on-primary:#04201D;
+  --accent:#FB923C; --accent-soft:#3A2312; --ok:#4ADE80; --ok-soft:#10301D; --warn:#FBBF24; --warn-soft:#33270E;
+  --bad:#F87171; --bad-soft:#3A1616; --info:#93C5FD; --info-soft:#172A46;
+  --c1:#2DD4BF; --c2:#5EEAD4; --c3:#38BDF8; --c4:#A5B4FC; --c5:#FCD34D; --c6:#FB923C; --c7:#F472B6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--primary)}
+.app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+nav.side{background:var(--card);border-right:1px solid var(--line);padding:var(--s4) var(--s3);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:var(--s1)}
+.brand{font-weight:700;font-size:16px;padding:var(--s2) var(--s3) var(--s4);display:flex;align-items:center;gap:var(--s2)}
+.brand svg{color:var(--primary)}
+.navlink{display:flex;align-items:center;gap:var(--s3);padding:10px var(--s3);border-radius:8px;color:var(--muted);text-decoration:none;font-weight:500;min-height:40px;transition:background var(--dur),color var(--dur)}
+.navlink:hover{background:var(--soft);color:var(--fg)}
+.navlink[aria-current="page"]{background:var(--primary-soft);color:var(--primary)}
+.navlink .count{margin-left:auto;font-size:12px;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:0 8px;font-weight:600}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:var(--s2);font-size:12px;color:var(--muted);padding:var(--s3)}
+main{padding:var(--s5) var(--s6);min-width:0;max-width:1400px}
+header.top{display:flex;align-items:center;gap:var(--s3);margin-bottom:var(--s5);flex-wrap:wrap}
+header.top h1{font-size:24px;margin:0;font-weight:700;letter-spacing:-.01em}
+header.top .sub{color:var(--muted);font-size:13px}
+.spacer{flex:1}
+.btn{text-decoration:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 12px;min-height:36px;cursor:pointer;font-weight:500;transition:background var(--dur),border-color var(--dur)}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.sm{min-height:30px;padding:4px 10px;font-size:13px}
+.btn:focus-visible,.navlink:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.chip:focus-visible,tr[tabindex]:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.save{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.save .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.save.busy .dot{background:var(--warn)} .save.err .dot{background:var(--bad)} .save.err{color:var(--bad)}
+.grid{display:grid;gap:var(--s4)}
+.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:1180px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4);min-width:0}
+.card h2{font-size:15px;margin:0 0 2px;font-weight:600}
+.card .hint{font-size:12px;color:var(--muted);margin:0 0 var(--s3)}
+.kpi .label{font-size:12px;color:var(--muted);font-weight:500}
+.kpi .value{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin-top:2px}
+.kpi .note{font-size:12px;color:var(--muted)}
+.kpi.alert{border-color:var(--accent)}
+.kpi.alert .value{color:var(--accent)}
+.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.hero{display:flex;gap:var(--s4);align-items:center;border-left:4px solid var(--accent);flex-wrap:wrap}
+.hero .when{font-size:20px;font-weight:700}
+.toolbar{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap;margin-bottom:var(--s3)}
+.search{position:relative;flex:1;min-width:200px;max-width:360px}
+.search input{width:100%;padding:8px 12px 8px 34px;border:1px solid var(--line);border-radius:8px;background:var(--card);min-height:36px}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted)}
+select.input,input.input,textarea.input{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 10px;min-height:36px;width:100%}
+select.input.inline{width:auto}
+textarea.input{min-height:90px;resize:vertical}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:var(--s3)}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer;min-height:32px;display:inline-flex;align-items:center;gap:6px}
+.chip b{font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);max-height:calc(100vh - 230px)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{position:sticky;top:0;background:var(--card);color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;z-index:1;white-space:nowrap}
+th.sortable{cursor:pointer;user-select:none}
+th.sortable:hover{color:var(--fg)}
+tbody tr{transition:background var(--dur)}
+tbody tr[tabindex]{cursor:pointer}
+tbody tr[tabindex]:hover{background:var(--soft)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td .sub{display:block;color:var(--muted);font-size:12px;max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{display:inline-flex;align-items:center;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--soft);color:var(--muted)}
+.b-ok{background:var(--ok-soft);color:var(--ok)} .b-warn{background:var(--warn-soft);color:var(--warn)} .b-bad{background:var(--bad-soft);color:var(--bad)}
+.b-info{background:var(--info-soft);color:var(--info)} .b-prim{background:var(--primary-soft);color:var(--primary)} .b-acc{background:var(--accent-soft);color:var(--accent)}
+.empty{padding:var(--s6);text-align:center;color:var(--muted)}
+.drawer-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity var(--dur);z-index:20}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:min(520px,100vw);background:var(--card);border-left:1px solid var(--line);z-index:21;transform:translateX(100%);transition:transform 200ms ease-out;display:flex;flex-direction:column}
+.drawer.open{transform:none}.drawer-bg.open{opacity:1;pointer-events:auto}
+.drawer header{display:flex;align-items:flex-start;gap:var(--s3);padding:var(--s4) var(--s5);border-bottom:1px solid var(--line)}
+.drawer header h3{margin:0;font-size:18px}
+.drawer .body{padding:var(--s4) var(--s5);overflow:auto;flex:1;display:flex;flex-direction:column;gap:var(--s3)}
+.drawer footer{padding:var(--s3) var(--s5);border-top:1px solid var(--line);display:flex;gap:var(--s2);justify-content:flex-end}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.timeline{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s2)}
+.timeline li{border-left:2px solid var(--line);padding:2px 0 2px var(--s3);font-size:13px}
+.timeline .d{color:var(--muted);font-size:12px}
+.funnel{display:flex;flex-direction:column;gap:6px}
+.frow{display:grid;grid-template-columns:110px 1fr 90px;gap:var(--s2);align-items:center;font-size:13px}
+.fbar{height:22px;border-radius:5px;background:var(--primary);min-width:3px}
+.fbar.drop{background:var(--accent)}
+.fval{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}
+.fval b{color:var(--fg);font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:var(--s3);font-size:12px;color:var(--muted);margin-bottom:var(--s2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.chart{position:relative}
+.chart svg text{fill:var(--muted);font-size:11px;font-family:var(--font)}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.12);border-radius:8px;padding:6px 10px;font-size:12px;display:none;white-space:nowrap;z-index:5}
+.tasks{list-style:none;margin:0;padding:0}
+.tasks li{display:flex;align-items:flex-start;gap:var(--s3);padding:10px 0;border-bottom:1px solid var(--line)}
+.tasks li:last-child{border-bottom:0}
+.tasks input[type=checkbox]{width:18px;height:18px;margin-top:2px;accent-color:var(--primary);cursor:pointer;flex:none}
+.tasks .t{flex:1}
+.tasks .done .t{text-decoration:line-through;color:var(--muted)}
+.tasks .meta{font-size:12px;color:var(--muted)}
+.overdue{color:var(--bad);font-weight:600}
+.replies{display:flex;flex-direction:column;gap:var(--s3)}
+.rcard{display:grid;grid-template-columns:1fr auto;gap:var(--s3)}
+.rcard>div{min-width:0}
+.quote,.ctx,td{overflow-wrap:anywhere}
+.rcard.await{border-left:4px solid var(--accent)}
+.rcard .who{font-weight:600}
+.rcard .head{font-size:12px;color:var(--muted)}
+.quote{margin:var(--s2) 0;padding:var(--s2) var(--s3);border-left:3px solid var(--primary);background:var(--soft);border-radius:0 8px 8px 0;white-space:pre-wrap;font-size:14px}
+.ctx{font-size:13px;color:var(--muted)}
+.ctx b{color:var(--fg);font-weight:600}
+.ractions{display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:170px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--card);padding:6px 10px;font-size:12.5px;cursor:pointer;min-height:32px;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--primary);color:var(--on-primary)}
+.section-title{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;margin:var(--s5) 0 var(--s2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.mbar,.more-btn,.more-menu{display:none}
+.btn.icon{width:36px;padding:0;justify-content:center}
+.btn.danger{color:var(--bad)}
+.tasks .del{flex:none}
+.tablewrap{-webkit-overflow-scrolling:touch}
+/* tablet: icon rail */
+@media (max-width:1180px) and (min-width:901px){
+  .app{grid-template-columns:72px 1fr}
+  nav.side{padding:var(--s3) var(--s2);align-items:center}
+  nav.side .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  nav.side .brand{padding:var(--s2) 0 var(--s4)}
+  .navlink{justify-content:center;width:48px;height:48px;padding:0;position:relative}
+  .navlink .count{position:absolute;top:2px;right:0;margin:0;padding:0 5px;font-size:11px}
+  .side-foot{padding:var(--s2) 0;align-items:center}
+  .side-foot .save .save-text{display:none}
+  .side-foot .btn{width:40px;padding:0;justify-content:center}
+  main{padding:var(--s5) var(--s5)}
+}
+/* phone + small tablet */
+@media (max-width:900px){
+  html,body{font-size:15px}
+  .app{grid-template-columns:1fr;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .mbar{display:flex;align-items:center;gap:var(--s3);position:sticky;top:0;z-index:15;background:var(--card);border-bottom:1px solid var(--line);padding:calc(var(--s2) + env(safe-area-inset-top)) var(--s4) var(--s2)}
+  .mbar .brand{padding:0;font-size:16px;flex:1}
+  .mbar .btn.icon{width:44px;height:44px}
+  nav.side{position:fixed;inset:auto 0 0 0;top:auto;height:auto;z-index:15;flex-direction:row;justify-content:space-around;align-items:stretch;padding:4px 4px calc(4px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);gap:0}
+  nav.side .brand,nav.side .side-foot,nav.side .secondary{display:none}
+  .navlink,.more-btn{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;flex:1;min-width:0;min-height:56px;padding:4px 2px;font-size:11px;border:0;background:transparent;color:var(--muted);border-radius:10px;cursor:pointer;position:relative}
+  .navlink .lbl,.more-btn .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .navlink .count,.more-btn .count{position:absolute;top:2px;left:calc(50% + 6px);margin:0;padding:0 5px;font-size:10.5px}
+  .more-btn.active{background:var(--primary-soft);color:var(--primary)}
+  .more-menu:not([hidden]){display:flex;flex-direction:column;position:fixed;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:16;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:6px;min-width:200px}
+  .more-menu .navlink{flex-direction:row;justify-content:flex-start;gap:var(--s3);font-size:15px;min-height:48px;padding:0 var(--s3)}
+  main{padding:var(--s4) var(--s4) var(--s5)}
+  header.top{margin-bottom:var(--s4)}
+  header.top h1{font-size:22px}
+  header.top .btn.primary{width:100%;justify-content:center;min-height:44px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
+  .kpi{padding:var(--s3)}
+  .kpi .value{font-size:24px}
+  .hero{gap:var(--s3)} .hero .when{font-size:18px} .hero .btn{width:100%;justify-content:center;min-height:44px}
+  .toolbar{flex-direction:column;align-items:stretch}
+  .search{max-width:none;min-width:0}
+  select.input.inline{width:100%}
+  input.input,select.input,textarea.input,.search input{font-size:16px;min-height:44px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;margin:0 calc(-1 * var(--s4)) var(--s3);padding:2px var(--s4);scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;min-height:40px;scroll-snap-align:start}
+  .btn{min-height:44px}
+  .btn.sm{min-height:40px}
+  .btn.icon{width:44px}
+  .frow{grid-template-columns:92px 1fr 72px}
+  /* tables become cards */
+  .tablewrap{max-height:none;overflow:visible;border:0;background:transparent}
+  .tablewrap table,.tablewrap tbody,.tablewrap tr,.tablewrap td{display:block;width:100%}
+  .tablewrap thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .tablewrap tbody{display:flex;flex-direction:column;gap:var(--s2)}
+  .tablewrap tr{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s3)}
+  .tablewrap td{border:0;padding:3px 0;display:grid;grid-template-columns:96px 1fr;gap:var(--s2)}
+  .tablewrap td::before{content:attr(data-label);color:var(--muted);font-size:12px;font-weight:600}
+  .tablewrap td.lead{grid-template-columns:1fr;font-size:15px;padding-bottom:6px}
+  .tablewrap td.lead::before{display:none}
+  .tablewrap td.num{text-align:left}
+  .tablewrap td:empty,.tablewrap td.hide-m{display:none}
+  .tablewrap td.empty{grid-template-columns:1fr}
+  .tablewrap td.empty::before{display:none}
+  td .sub{max-width:none;white-space:normal}
+  .tablewrap td:not(.lead) .sub,.tablewrap td:not(.lead) > .badge + .badge{grid-column:2}
+  .tablewrap td .badge{justify-self:start;white-space:normal}
+  .chips{scroll-padding-inline:var(--s4)}
+  .rcard{grid-template-columns:1fr}
+  .ractions{flex-direction:row;flex-wrap:wrap;min-width:0}
+  .ractions .seg{flex:1 1 100%}
+  .ractions .seg button{flex:1;min-height:44px}
+  .ractions .btn{flex:1;justify-content:center}
+  .quote{font-size:14.5px}
+  .row2{grid-template-columns:1fr}
+  .drawer{width:100vw}
+  .drawer header,.drawer .body,.drawer footer{padding-left:var(--s4);padding-right:var(--s4)}
+  .drawer footer{padding-bottom:calc(var(--s3) + env(safe-area-inset-bottom))}
+  .drawer footer .btn{flex:1;justify-content:center}
+  .tasks .del .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+}
+@media (max-width:380px){
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi .value{font-size:21px}
+  .frow{grid-template-columns:80px 1fr 64px;font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="mbar">
+    <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Job Hunt</div>
+    <div class="save" role="status" aria-live="polite"><span class="dot"></span><span class="save-text">Loading…</span></div>
+    <button class="btn ghost icon theme-btn" type="button" aria-label="Toggle dark mode"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+  </header>
+  <nav class="side" aria-label="Sections">
+    <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg><span class="lbl">Job Hunt</span></div>
+    <a class="navlink" href="#overview" data-view="overview" title="Overview"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg><span class="lbl">Overview</span></a>
+    <a class="navlink" href="#replies" data-view="replies" title="Replies"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><span class="lbl">Replies</span><span class="count" id="nav-replies" hidden></span></a>
+    <a class="navlink" href="#contacts" data-view="contacts" title="Contacts"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="lbl">Contacts</span></a>
+    <a class="navlink secondary" href="#applications" data-view="applications" title="Applications"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg><span class="lbl">Applications</span></a>
+    <a class="navlink" href="#activity" data-view="activity" title="Activity"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span class="lbl">Activity</span></a>
+    <a class="navlink secondary" href="#companies" data-view="companies" title="Companies"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/></svg><span class="lbl">Companies</span></a>
+    <a class="navlink secondary" href="#tasks" data-view="tasks" title="Tasks"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span class="lbl">Tasks</span><span class="count" id="nav-tasks" hidden></span></a>
+    <button class="navlink more-btn" type="button" id="more-btn" aria-expanded="false" aria-controls="more-menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span class="lbl">More</span><span class="count" id="nav-more" hidden></span></button>
+    <div class="side-foot">
+      <div class="save" role="status" aria-live="polite"><span class="dot"></span><span class="save-text">Loading…</span></div>
+      <button class="btn sm theme-btn" type="button" aria-label="Toggle dark mode"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span class="lbl">Theme</span></button>
+    </div>
+  </nav>
+  <div class="more-menu" id="more-menu" hidden>
+    <a class="navlink" href="#applications" data-view="applications"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg><span class="lbl">Applications</span></a>
+    <a class="navlink" href="#companies" data-view="companies"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/></svg><span class="lbl">Companies</span></a>
+    <a class="navlink" href="#tasks" data-view="tasks"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span class="lbl">Tasks</span></a>
+  </div>
+  <main id="main" tabindex="-1"></main>
+</div>
+<div class="drawer-bg" id="drawer-bg"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden></aside>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = (u) => /^https?:\/\//i.test(u || "") ? u : "";
+const today = () => new Date().toISOString().slice(0, 10);
+const fmtDate = (d) => { if (!d) return "—"; const x = new Date(d.slice(0,10) + "T00:00:00Z"); return isNaN(x) ? esc(d) : x.toLocaleDateString(undefined, {day:"numeric", month:"short", timeZone:"UTC"}); };
+const pct = (a, b) => b ? Math.round(a / b * 100) + "%" : "—";
+const uid = (p) => p + Math.random().toString(36).slice(2, 8);
+const ICON_EXT = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>';
+const ICON_SEARCH = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';
+const ICON_PLUS = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+
+/* ---------- model ---------- */
+const STAGES = [
+  {k:"identified",  label:"Identified",  status:"identified",           cls:""},
+  {k:"verified",    label:"Verified",    status:"verified on LinkedIn", cls:""},
+  {k:"commented",   label:"Engaged",     status:"commented",            cls:"b-info"},
+  {k:"requested",   label:"Requested",   status:"connection requested", cls:"b-info"},
+  {k:"connected",   label:"Connected",   status:"connected",            cls:"b-prim"},
+  {k:"messaged",    label:"Messaged",    status:"message sent",         cls:"b-prim"},
+  {k:"replied",     label:"Replied",     status:"replied",              cls:"b-ok"},
+  {k:"interviewing",label:"Interviewing",status:"interviewing",         cls:"b-acc"},
+  {k:"closed",      label:"Closed",      status:"closed",               cls:"b-bad"},
+];
+const STAGE = Object.fromEntries(STAGES.map((s, i) => [s.k, {...s, i}]));
+function stageOf(p) {
+  const s = (p.status || "").toLowerCase(), c = (p.connection || "").toLowerCase();
+  if (/closed|not a fit|rejected/.test(s)) return "closed";
+  if (/interview|screening/.test(s)) return "interviewing";
+  if (/replied/.test(s)) return "replied";
+  if (/message sent|messaged/.test(s)) return "messaged";
+  if (c === "accepted" || s === "connected") return "connected";
+  if (c === "sent" || /connection requested/.test(s)) return "requested";
+  if (/comment/.test(s)) return "commented";
+  if (/verified/.test(s)) return "verified";
+  return "identified";
+}
+const TYPES = {follow:"Follow", comment:"Comment", connect:"Connection request", accepted:"Accepted", message:"DM", reply:"Reply", interview:"Interview", application:"Application", note:"Note"};
+const TYPE_COLOR = {follow:"--c2", comment:"--c3", connect:"--c4", message:"--c1", accepted:"--c5", reply:"--c6", interview:"--c7", application:"--c4", note:"--c3"};
+const APP_STAGES = ["Saved", "Asked to apply", "Applied", "Screening", "Interview round 1", "Interview round 2", "Final round", "Offer", "Rejected", "Withdrawn"];
+
+let crm = null, replies = null;
+const ui = {view:"overview", q:"", stage:"", segment:"", type:"", sort:{}, };
+
+/* ---------- persistence ---------- */
+function setSave(state, text) { $$(".save").forEach((el) => { el.className = "save " + state; $(".save-text", el).textContent = text; }); }
+let saveTimer = null;
+function save() {
+  clearTimeout(saveTimer);
+  setSave("busy", "Saving…");
+  saveTimer = setTimeout(async () => {
+    try {
+      const r = await fetch("/api/crm", {method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(crm)});
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || r.status);
+      crm.meta = crm.meta || {}; crm.meta.updated = j.updated;
+      setSave("", "Saved " + j.updated.slice(11));
+    } catch (e) { setSave("err", "Save failed: " + e.message); }
+  }, 300);
+}
+async function load() {
+  const [a, b] = await Promise.all([fetch("/api/crm"), fetch("/api/replies")]);
+  crm = await a.json(); replies = await b.json();
+  crm.applications ||= []; crm.tasks ||= []; crm.reply_decisions ||= {};
+  crm.interactions.forEach((i) => { i.id ||= uid("i"); });
+  setSave("", "Data " + (crm.meta?.updated || "loaded"));
+}
+
+/* ---------- derived ---------- */
+function lastTouch() {
+  const m = {};
+  for (const i of crm.interactions) if (i.person && (!m[i.person] || i.date > m[i.person])) m[i.person] = i.date;
+  return m;
+}
+function metrics() {
+  const I = crm.interactions;
+  const uniq = (types) => new Set(I.filter((i) => types.includes(i.type) && i.person).map((i) => i.person)).size;
+  const n = (t) => I.filter((i) => i.type === t).length;
+  const stages = crm.people.map(stageOf);
+  const asked = new Set(I.filter((i) => i.type === "connect").map((i) => i.person));
+  const askedPeople = crm.people.filter((p) => asked.has(p.name));
+  const accepted = askedPeople.filter((p) => p.connection === "accepted").length;
+  const pending = askedPeople.filter((p) => p.connection === "sent").length;
+  const liveApps = crm.applications.filter((a) => !["Rejected", "Withdrawn"].includes(a.stage)).length;
+  const awaiting = (replies.items || []).filter((r) => r.awaiting_us && !crm.reply_decisions[r.id]?.decision).length;
+  return {contacts: crm.people.length, engaged: uniq(["comment", "connect", "message"]), requests: n("connect"), accepted, pending,
+    dms: n("message"), replies: n("reply"), liveApps, openTasks: crm.tasks.filter((t) => !t.done).length, awaiting, stages,
+    untouched: stages.filter((s) => s === "identified" || s === "verified").length};
+}
+
+/* ---------- views ---------- */
+const views = {};
+views.overview = () => {
+  const m = metrics();
+  const nextApp = crm.applications.filter((a) => a.next_step && !["Rejected","Withdrawn"].includes(a.stage))[0];
+  const tasks = crm.tasks.filter((t) => !t.done).sort((a, b) => (a.due || "9") < (b.due || "9") ? -1 : 1).slice(0, 6);
+  return `
+  <header class="top"><div><h1>Overview</h1><div class="sub">${m.contacts} contacts · ${crm.companies.length} companies · ${crm.interactions.length} logged touches</div></div></header>
+  <div class="grid">
+    ${nextApp ? `<div class="card hero"><div><div class="hint" style="margin:0">Next interview step</div><div class="when">${esc(nextApp.next_step)}</div><div class="sub" style="color:var(--muted)">${esc(nextApp.company)} · ${esc(nextApp.role)} · ${esc(nextApp.stage)}</div></div><div class="spacer"></div><a class="btn" href="#applications">Applications</a></div>` : ""}
+    <div class="grid kpis">
+      ${kpi("Replies to triage", m.awaiting, m.awaiting ? "Waiting on you" : "Nothing waiting", m.awaiting > 0, "#replies")}
+      ${kpi("Contacts", m.contacts, `${m.untouched} not contacted yet`)}
+      ${kpi("People engaged", m.engaged, "Commented, requested or DM'd")}
+      ${kpi("Request acceptance", pct(m.accepted, m.accepted + m.pending), `${m.accepted} accepted · ${m.pending} pending`)}
+      ${kpi("DMs sent", m.dms, `${m.replies} replies logged`)}
+      ${kpi("Live applications", m.liveApps, `${m.openTasks} open tasks`, false, "#applications")}
+    </div>
+    <div class="grid two">
+      <div class="card"><h2>Pipeline</h2><p class="hint">Contacts at each stage or further. Orange marks the biggest drop.</p>${funnel(m.stages)}</div>
+      <div class="card"><h2>Activity, last 21 days</h2><p class="hint">Logged touches per day</p>
+        <div class="legend">${["follow","comment","connect","message","accepted","reply","interview"].map((t) => `<span><i style="background:var(${TYPE_COLOR[t]})"></i>${TYPES[t]}</span>`).join("")}</div>
+        <div class="chart" id="daily" style="min-height:200px"></div></div>
+    </div>
+    <div class="card"><div style="display:flex;align-items:center"><h2>Up next</h2><div class="spacer"></div><a class="btn sm ghost" href="#tasks">All tasks</a></div>
+      ${taskList(tasks)}</div>
+  </div>`;
+};
+function kpi(label, value, note, alert, href) {
+  const inner = `<div class="label">${esc(label)}</div><div class="value">${esc(value)}</div><div class="note">${esc(note)}</div>`;
+  return href ? `<a class="card kpi${alert ? " alert" : ""}" href="${href}" style="text-decoration:none;color:inherit">${inner}</a>` : `<div class="card kpi">${inner}</div>`;
+}
+function funnel(stages) {
+  const order = STAGES.filter((s) => s.k !== "closed");
+  const counts = order.map((s, i) => stages.filter((x) => x !== "closed" && STAGE[x].i >= i).length);
+  counts[0] = stages.length;
+  let worst = -1, worstRate = 2;
+  for (let i = 1; i < counts.length; i++) { const r = counts[i - 1] ? counts[i] / counts[i - 1] : 1; if (r < worstRate && counts[i - 1] > 0) { worstRate = r; worst = i; } }
+  const max = counts[0] || 1;
+  return `<div class="funnel" role="list">` + order.map((s, i) => `
+    <div class="frow" role="listitem"><span>${s.label}</span>
+      <div><div class="fbar${i === worst ? " drop" : ""}" style="width:${Math.max(1, counts[i] / max * 100)}%"></div></div>
+      <span class="fval"><b>${counts[i]}</b>${i ? " · " + pct(counts[i], counts[i - 1]) : ""}</span></div>`).join("") + `</div>`;
+}
+function drawDaily() {
+  const el = $("#daily"); if (!el) return;
+  const days = [...Array(21)].map((_, i) => { const d = new Date(); d.setUTCDate(d.getUTCDate() - 20 + i); return d.toISOString().slice(0, 10); });
+  const types = ["follow","comment","connect","message","accepted","reply","interview"];
+  const data = days.map((d) => { const o = {d}; types.forEach((t) => o[t] = crm.interactions.filter((i) => i.date === d && i.type === t).length); o.total = types.reduce((a, t) => a + o[t], 0); return o; });
+  const W = el.clientWidth || 400, H = 200, ml = 26, mb = 22, mt = 14;
+  const max = Math.max(1, ...data.map((o) => o.total));
+  const bw = (W - ml) / days.length, y = (v) => (H - mb) - v / max * (H - mb - mt);
+  let svg = `<svg width="${W}" height="${H}" role="img" aria-label="Stacked bars of logged touches per day for the last 21 days">`;
+  [0, Math.ceil(max / 2), max].forEach((t) => svg += `<line x1="${ml}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${ml - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`);
+  data.forEach((o, i) => {
+    let acc = 0; const x = ml + i * bw + bw * 0.15, w = bw * 0.7;
+    types.forEach((t) => { if (!o[t]) return; svg += `<rect x="${x}" width="${w}" y="${y(acc + o[t])}" height="${y(acc) - y(acc + o[t])}" fill="var(${TYPE_COLOR[t]})" data-i="${i}"/>`; acc += o[t]; });
+    svg += `<rect x="${ml + i * bw}" width="${bw}" y="${mt}" height="${H - mb - mt}" fill="transparent" data-i="${i}"/>`;
+    if (o.total) svg += `<text x="${x + w / 2}" y="${y(o.total) - 3}" text-anchor="middle" style="fill:var(--fg)">${o.total}</text>`;
+    if (i % (W < 420 ? 7 : 5) === 0 || i === days.length - 1) svg += `<text x="${i === days.length - 1 ? W : x + w / 2}" y="${H - 6}" text-anchor="${i === days.length - 1 ? "end" : "middle"}">${fmtDate(o.d)}</text>`;
+  });
+  el.innerHTML = svg + `</svg><div class="tip"></div>`;
+  const tip = $(".tip", el);
+  el.onpointermove = (e) => {
+    const i = e.target.dataset?.i; if (i == null) { tip.style.display = "none"; return; }
+    const o = data[i]; const r = el.getBoundingClientRect();
+    tip.innerHTML = `<b>${fmtDate(o.d)}</b> · ${o.total} total<br>` + types.filter((t) => o[t]).map((t) => `${TYPES[t]}: ${o[t]}`).join("<br>");
+    tip.style.display = "block";
+    tip.style.left = Math.min(e.clientX - r.left + 12, W - tip.offsetWidth) + "px"; tip.style.top = Math.max(0, e.clientY - r.top - 40) + "px";
+  };
+  el.onpointerleave = () => tip.style.display = "none";
+}
+function taskList(tasks) {
+  if (!tasks.length) return `<div class="empty">No open tasks.</div>`;
+  return `<ul class="tasks">` + tasks.map((t) => `
+    <li class="${t.done ? "done" : ""}"><input type="checkbox" data-task="${esc(t.id)}" ${t.done ? "checked" : ""} aria-label="Mark done: ${esc(t.title)}">
+      <div class="t">${esc(t.title)}<div class="meta">${t.area ? esc(t.area) + " · " : ""}${t.due ? `<span class="${!t.done && t.due < today() ? "overdue" : ""}">due ${fmtDate(t.due)}</span>` : "no due date"}</div></div>
+      <button class="btn sm ghost del" data-deltask="${esc(t.id)}" aria-label="Delete task: ${esc(t.title)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg><span class="lbl">Delete</span></button></li>`).join("") + `</ul>`;
+}
+
+/* Replies */
+views.replies = () => {
+  const items = (replies.items || []).slice().sort((a, b) => (b.awaiting_us - a.awaiting_us) || ((b.date || "") > (a.date || "") ? 1 : -1));
+  const dec = crm.reply_decisions;
+  const filter = ui.rfilter || "open";
+  const shown = items.filter((r) => filter === "all" ? true : filter === "open" ? !dec[r.id]?.decision || dec[r.id].decision === "later" : dec[r.id]?.decision && dec[r.id].decision !== "later");
+  const CH = {message:"DM", comment_reply:"Reply to my comment", post_comment:"Comment on my post", mention:"Mention"};
+  return `
+  <header class="top"><div><h1>Replies</h1><div class="sub">${replies.file ? `From ${esc(replies.file)} · scanned ${esc((replies.scanned_at || "").slice(0, 16).replace("T", " "))}` : "No scan file yet. Run the LinkedIn reply scan to fill this."}</div></div></header>
+  <div class="chips" role="group" aria-label="Filter replies">
+    ${[["open","To decide"],["done","Decided"],["all","All"]].map(([k, l]) => `<button class="chip" data-rfilter="${k}" aria-pressed="${filter === k}">${l}</button>`).join("")}
+  </div>
+  <div class="replies">
+  ${shown.length ? shown.map((r) => {
+    const d = dec[r.id] || {}; const url = safeUrl(r.url);
+    return `<article class="card rcard${r.awaiting_us && !d.decision ? " await" : ""}">
+      <div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="who">${esc(r.person)}</span>
+          <span class="badge b-info">${esc(CH[r.channel] || r.channel)}</span>
+          ${r.awaiting_us ? `<span class="badge b-acc">Awaiting you</span>` : `<span class="badge">Ball in their court</span>`}
+          <span class="head">${fmtDate(r.date)}</span></div>
+        <div class="head">${esc([r.headline, r.company].filter(Boolean).join(" · "))}</div>
+        ${r.their_text ? `<div class="quote">${esc(r.their_text)}</div>` : ""}
+        ${r.our_context ? `<div class="ctx"><b>Context:</b> ${esc(r.our_context)}</div>` : ""}
+        ${r.notes ? `<div class="ctx"><b>Notes:</b> ${esc(r.notes)}</div>` : ""}
+      </div>
+      <div class="ractions">
+        <div class="seg" role="group" aria-label="Decision for ${esc(r.person)}">
+          ${[["reply","Reply"],["later","Later"],["skip","Skip"]].map(([k, l]) => `<button data-decide="${esc(r.id)}" data-v="${k}" aria-pressed="${d.decision === k}">${l}</button>`).join("")}
+        </div>
+        ${url ? `<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">${ICON_EXT}Open on LinkedIn</a>` : ""}
+        <button class="btn sm" data-logreply="${esc(r.id)}" ${d.logged ? "disabled" : ""}>${d.logged ? "Logged in CRM" : "Log to CRM"}</button>
+      </div></article>`;
+  }).join("") : `<div class="card empty">${(replies.items || []).length ? "Nothing in this filter." : "No replies found yet."}</div>`}
+  </div>
+  ${(replies.no_reply_yet || []).length ? `<div class="section-title">No reply yet</div><div class="tablewrap" style="max-height:none"><table><thead><tr><th>Person</th><th>Company</th><th>We sent</th><th>Summary</th></tr></thead><tbody>
+    ${replies.no_reply_yet.map((r) => `<tr><td class="lead"><b>${esc(r.person)}</b></td><td data-label="Company">${esc(r.company)}</td><td data-label="We sent">${fmtDate(r.our_message_date)}</td><td data-label="Summary">${esc(r.our_message_summary)}</td></tr>`).join("")}</tbody></table></div>` : ""}
+  ${(replies.connections || []).length ? `<div class="section-title">Connection requests</div><div class="chips">${replies.connections.map((c) => `<span class="badge ${c.status === "accepted" ? "b-ok" : c.status === "pending" ? "b-warn" : ""}">${esc(c.person)} · ${esc(c.status)}</span>`).join("")}</div>
+    <button class="btn sm" id="apply-conn">Apply these statuses to contacts</button>` : ""}
+  ${(replies.duplicates_or_problems || []).length ? `<div class="section-title">Problems found</div><ul>${replies.duplicates_or_problems.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}`;
+};
+
+/* Contacts */
+views.contacts = () => {
+  const lt = lastTouch();
+  const segs = [...new Set(crm.people.map((p) => p.segment).filter(Boolean))].sort();
+  const counts = Object.fromEntries(STAGES.map((s) => [s.k, 0])); crm.people.forEach((p) => counts[stageOf(p)]++);
+  const q = ui.q.toLowerCase();
+  let rows = crm.people.map((p, idx) => ({p, idx, st: stageOf(p), lt: lt[p.name] || ""}))
+    .filter((r) => (!ui.stage || r.st === ui.stage) && (!ui.segment || r.p.segment === ui.segment) &&
+      (!q || [r.p.name, r.p.company, r.p.headline, r.p.next_action, r.p.notes].join(" ").toLowerCase().includes(q)));
+  const s = ui.sort.contacts || {k: "lt", d: -1};
+  const key = {name: (r) => r.p.name, company: (r) => r.p.company, st: (r) => STAGE[r.st].i, lt: (r) => r.lt}[s.k];
+  rows.sort((a, b) => (key(a) > key(b) ? 1 : key(a) < key(b) ? -1 : 0) * s.d);
+  return `
+  <header class="top"><div><h1>Contacts</h1><div class="sub">${rows.length} of ${crm.people.length} shown</div></div><div class="spacer"></div>
+    <button class="btn primary" data-newperson>${ICON_PLUS}Add contact</button></header>
+  <div class="chips" role="group" aria-label="Filter by stage"><button class="chip" data-stage="" aria-pressed="${!ui.stage}">All <b>${crm.people.length}</b></button>
+    ${STAGES.map((st) => `<button class="chip" data-stage="${st.k}" aria-pressed="${ui.stage === st.k}">${st.label} <b>${counts[st.k]}</b></button>`).join("")}</div>
+  <div class="toolbar">
+    <label class="search"><span class="sr">Search contacts</span>${ICON_SEARCH}<input id="q" type="search" placeholder="Search name, company, notes" value="${esc(ui.q)}"></label>
+    <label class="sr" for="segment">Segment</label>
+    <select id="segment" class="input inline"><option value="">All segments</option>${segs.map((g) => `<option ${ui.segment === g ? "selected" : ""}>${esc(g)}</option>`).join("")}</select>
+  </div>
+  <div class="tablewrap"><table><thead><tr>
+    ${th("contacts", "name", "Name")}${th("contacts", "company", "Company")}${th("contacts", "st", "Stage")}<th>Next action</th>${th("contacts", "lt", "Last touch")}
+  </tr></thead><tbody>
+  ${rows.map((r) => `<tr tabindex="0" data-person="${r.idx}">
+    <td class="lead"><b>${esc(r.p.name)}</b><span class="sub">${esc(r.p.headline)}</span></td>
+    <td data-label="Company">${esc(r.p.company || "—")}<span class="sub">${esc(r.p.segment)}</span></td>
+    <td data-label="Stage"><span class="badge ${STAGE[r.st].cls}">${STAGE[r.st].label}</span></td>
+    <td data-label="Next">${esc(r.p.next_action || "—")}</td><td data-label="Last touch">${fmtDate(r.lt)}</td></tr>`).join("") || `<tr><td colspan="5" class="empty">No contacts match.</td></tr>`}
+  </tbody></table></div>`;
+};
+function th(view, k, label, num) {
+  const s = ui.sort[view] || {}; const arrow = s.k === k ? (s.d > 0 ? " ↑" : " ↓") : "";
+  return `<th class="sortable${num ? " num" : ""}" data-sort="${view}:${k}" aria-sort="${s.k === k ? (s.d > 0 ? "ascending" : "descending") : "none"}">${label}${arrow}</th>`;
+}
+
+/* Applications */
+views.applications = () => `
+  <header class="top"><div><h1>Applications</h1><div class="sub">Formal applications and interview processes</div></div><div class="spacer"></div>
+    <button class="btn primary" data-newapp>${ICON_PLUS}Add application</button></header>
+  <div class="tablewrap"><table><thead><tr><th>Company</th><th>Role</th><th>Stage</th><th>Next step</th><th>Applied</th><th>Channel</th></tr></thead><tbody>
+  ${crm.applications.map((a, i) => `<tr tabindex="0" data-app="${i}"><td class="lead"><b>${esc(a.company)}</b><span class="sub">${esc(a.location)}</span></td><td data-label="Role">${esc(a.role)}</td>
+    <td data-label="Stage"><span class="badge ${/Offer/.test(a.stage) ? "b-ok" : /Rejected|Withdrawn/.test(a.stage) ? "b-bad" : /Interview|Screening|Final/.test(a.stage) ? "b-acc" : "b-info"}">${esc(a.stage)}</span></td>
+    <td data-label="Next step">${esc(a.next_step || "—")}</td><td data-label="Applied">${fmtDate(a.applied)}</td><td data-label="Channel">${esc(a.channel)}</td></tr>`).join("") || `<tr><td colspan="6" class="empty">No applications yet. Add the first one.</td></tr>`}
+  </tbody></table></div>`;
+
+/* Activity */
+views.activity = () => {
+  const q = ui.q.toLowerCase();
+  const rows = crm.interactions.filter((i) => (!ui.type || i.type === ui.type) && (!q || [i.person, i.company, i.detail, i.outcome].join(" ").toLowerCase().includes(q)))
+    .slice().sort((a, b) => (a.date < b.date ? 1 : -1));
+  return `
+  <header class="top"><div><h1>Activity</h1><div class="sub">${rows.length} of ${crm.interactions.length} touches</div></div><div class="spacer"></div>
+    <button class="btn primary" data-newact>${ICON_PLUS}Log activity</button></header>
+  <div class="toolbar">
+    <label class="search"><span class="sr">Search activity</span>${ICON_SEARCH}<input id="q" type="search" placeholder="Search person, company, detail" value="${esc(ui.q)}"></label>
+    <label class="sr" for="atype">Kind</label>
+    <select id="atype" class="input inline"><option value="">All kinds</option>${Object.entries(TYPES).map(([k, l]) => `<option value="${k}" ${ui.type === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+  </div>
+  <div class="tablewrap"><table><thead><tr><th>Date</th><th>Kind</th><th>Person</th><th>Company</th><th>Detail</th><th>Outcome</th></tr></thead><tbody>
+  ${rows.map((i) => `<tr tabindex="0" data-act="${esc(i.id)}"><td data-label="Date">${fmtDate(i.date)}</td><td data-label="Kind"><span class="badge" style="background:color-mix(in srgb,var(${TYPE_COLOR[i.type] || "--c3"}) 18%,transparent);color:var(--fg)">${esc(TYPES[i.type] || i.type)}</span></td>
+    <td data-label="Person">${esc(i.person || "—")}</td><td data-label="Company">${esc(i.company || "—")}</td><td data-label="Detail">${esc(i.detail)}</td>
+    <td data-label="Outcome">${esc(i.outcome || "")}${i.verified && i.verified !== "yes" ? ` <span class="badge b-warn">${esc(i.verified)}</span>` : ""}</td></tr>`).join("") || `<tr><td colspan="6" class="empty">Nothing logged.</td></tr>`}
+  </tbody></table></div>`;
+};
+
+/* Companies */
+views.companies = () => {
+  const q = ui.q.toLowerCase();
+  let rows = crm.companies.map((c, idx) => ({c, idx, n: crm.people.filter((p) => p.company === c.company).length}))
+    .filter((r) => !q || [r.c.company, r.c.city, r.c.sector, r.c.mobile_stack].join(" ").toLowerCase().includes(q));
+  const s = ui.sort.companies || {k: "fit", d: -1};
+  const key = {name: (r) => r.c.company, fit: (r) => +r.c.fit_score || 0, roles: (r) => +r.c.roles_seen || 0, n: (r) => r.n}[s.k];
+  rows.sort((a, b) => (key(a) > key(b) ? 1 : key(a) < key(b) ? -1 : 0) * s.d);
+  return `
+  <header class="top"><div><h1>Companies</h1><div class="sub">${crm.companies.length} targets · ${crm.companies.filter((c) => c.in_pipeline === "yes").length} in pipeline</div></div></header>
+  <div class="toolbar"><label class="search"><span class="sr">Search companies</span>${ICON_SEARCH}<input id="q" type="search" placeholder="Search company, city, stack" value="${esc(ui.q)}"></label></div>
+  <div class="tablewrap"><table><thead><tr>${th("companies", "name", "Company")}<th>City</th>${th("companies", "fit", "Fit", 1)}${th("companies", "roles", "Roles", 1)}${th("companies", "n", "Contacts", 1)}<th>Pipeline</th><th>Followed</th></tr></thead><tbody>
+  ${rows.map((r) => `<tr tabindex="0" data-company="${r.idx}"><td class="lead"><b>${esc(r.c.company)}</b><span class="sub">${esc(r.c.sector)}</span></td><td data-label="City">${esc((r.c.city || "").split(/[;(]/)[0])}</td>
+    <td class="num" data-label="Fit">${esc(r.c.fit_score)}</td><td class="num" data-label="Roles">${esc(r.c.roles_seen)}</td><td class="num" data-label="Contacts">${r.n}</td>
+    <td data-label="Pipeline">${r.c.in_pipeline === "yes" ? `<span class="badge b-prim">Yes</span>` : `<span class="badge">No</span>`}</td><td data-label="Followed">${esc(r.c.followed)}</td></tr>`).join("")}
+  </tbody></table></div>`;
+};
+
+/* Tasks */
+views.tasks = () => `
+  <header class="top"><div><h1>Tasks</h1><div class="sub">${crm.tasks.filter((t) => !t.done).length} open</div></div></header>
+  <form class="card toolbar" id="taskform" style="gap:8px">
+    <label class="sr" for="ttitle">Task</label><input id="ttitle" class="input" style="flex:2;min-width:220px" placeholder="New task" required>
+    <label class="sr" for="tarea">Area</label><input id="tarea" class="input" style="flex:1;min-width:120px" placeholder="Area" list="areas">
+    <datalist id="areas">${[...new Set(crm.tasks.map((t) => t.area).filter(Boolean))].map((a) => `<option value="${esc(a)}">`).join("")}</datalist>
+    <label class="sr" for="tdue">Due</label><input id="tdue" class="input" type="date" style="width:auto">
+    <button class="btn primary" type="submit">${ICON_PLUS}Add</button>
+  </form>
+  <div class="card" style="margin-top:16px">${taskList(crm.tasks.slice().sort((a, b) => (a.done - b.done) || ((a.due || "9") < (b.due || "9") ? -1 : 1)))}</div>`;
+
+/* ---------- drawer ---------- */
+const drawer = $("#drawer"), drawerBg = $("#drawer-bg");
+let lastFocus = null;
+function openDrawer(html, onSave) {
+  lastFocus = document.activeElement;
+  drawer.innerHTML = html; drawer.hidden = false;
+  requestAnimationFrame(() => { drawer.classList.add("open"); drawerBg.classList.add("open"); });
+  const f = $("input,select,textarea", drawer); f && f.focus();
+  $("[data-close]", drawer).onclick = closeDrawer;
+  $$("[data-cancel]", drawer).forEach((b) => b.onclick = closeDrawer);
+  const form = $("form", drawer);
+  if (form) form.onsubmit = (e) => { e.preventDefault(); onSave(new FormData(form)); closeDrawer(); save(); render(); };
+}
+function closeDrawer() {
+  drawer.classList.remove("open"); drawerBg.classList.remove("open");
+  setTimeout(() => { drawer.hidden = true; drawer.innerHTML = ""; }, 200);
+  lastFocus && lastFocus.focus && lastFocus.focus();
+}
+drawerBg.onclick = closeDrawer;
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !drawer.hidden) closeDrawer(); });
+const field = (name, label, value, type = "text", extra = "") => `<div class="field"><label for="f-${name}">${label}</label>${
+  type === "textarea" ? `<textarea class="input" id="f-${name}" name="${name}" ${extra}>${esc(value)}</textarea>` : `<input class="input" id="f-${name}" name="${name}" type="${type}" value="${esc(value)}" ${extra}>`}</div>`;
+const selectField = (name, label, value, opts) => `<div class="field"><label for="f-${name}">${label}</label><select class="input" id="f-${name}" name="${name}">${
+  (opts.some((o) => (o.v ?? o) === value) || !value ? opts : [{v: value, l: value + " (current)"}, ...opts]).map((o) => `<option value="${esc(o.v ?? o)}" ${(o.v ?? o) === value ? "selected" : ""}>${esc(o.l ?? o)}</option>`).join("")}</select></div>`;
+const drawerShell = (title, sub, body, link) => `<header><div style="flex:1;min-width:0"><h3 id="drawer-title">${esc(title)}</h3><div class="ctx">${esc(sub || "")}</div>
+  ${safeUrl(link) ? `<a href="${esc(safeUrl(link))}" target="_blank" rel="noopener" class="ctx">${ICON_EXT} Open on LinkedIn</a>` : ""}</div>
+  <button class="btn ghost sm" data-close aria-label="Close">✕</button></header><form class="body" id="dform">${body}</form>
+  <footer><button class="btn" type="button" data-cancel>Cancel</button><button class="btn primary" type="submit" form="dform">Save</button></footer>`;
+
+function editPerson(idx) {
+  const isNew = idx == null; const p = isNew ? {name:"", company:"", headline:"", segment:"", status:"identified", connection:"not sent", next_action:"", linkedin_url:"", notes:"", degree:"", source:"manual", first_seen:today(), post_topic:"", post_key:""} : crm.people[idx];
+  const hist = crm.interactions.filter((i) => i.person && i.person === p.name).sort((a, b) => a.date < b.date ? 1 : -1);
+  openDrawer(drawerShell(isNew ? "New contact" : p.name, [p.headline].filter(Boolean).join(""), `
+    ${isNew ? field("name", "Name", "", "text", "required") : ""}
+    <div class="row2">${field("company", "Company", p.company, "text", 'list="companylist"')}${field("segment", "Segment", p.segment, "text", 'list="seglist"')}</div>
+    <datalist id="companylist">${crm.companies.map((c) => `<option value="${esc(c.company)}">`).join("")}</datalist>
+    <datalist id="seglist">${[...new Set(crm.people.map((x) => x.segment))].map((s) => `<option value="${esc(s)}">`).join("")}</datalist>
+    ${isNew ? field("headline", "Headline", "") + field("linkedin_url", "LinkedIn URL", "", "url") : ""}
+    <div class="row2">${selectField("stage", "Stage", stageOf(p), STAGES.map((s) => ({v: s.k, l: s.label})))}
+      ${selectField("connection", "Connection", p.connection || "", [{v:"not sent", l:"Not sent"}, {v:"sent", l:"Pending"}, {v:"accepted", l:"Accepted"}, {v:"", l:"Unknown"}])}</div>
+    ${field("next_action", "Next action", p.next_action)}
+    ${field("notes", "Notes", p.notes, "textarea")}
+    ${isNew ? "" : `<div class="field"><label>Log a touch</label><div class="row2">
+      ${`<select class="input" name="logtype"><option value="">Nothing</option>${Object.entries(TYPES).map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select>`}
+      <input class="input" name="logdetail" placeholder="What happened"></div></div>
+    <div class="field"><label>History</label>${hist.length ? `<ul class="timeline">${hist.map((i) => `<li><span class="d">${fmtDate(i.date)} · ${esc(TYPES[i.type] || i.type)}</span><br>${esc(i.detail)}${i.outcome ? " — " + esc(i.outcome) : ""}</li>`).join("")}</ul>` : `<div class="ctx">No logged touches.</div>`}</div>`}
+  `, p.linkedin_url), (fd) => {
+    if (isNew) { p.name = fd.get("name").trim(); p.headline = fd.get("headline"); p.linkedin_url = fd.get("linkedin_url"); crm.people.push(p); }
+    p.company = fd.get("company"); p.segment = fd.get("segment"); p.next_action = fd.get("next_action"); p.notes = fd.get("notes");
+    p.connection = fd.get("connection");
+    const st = fd.get("stage"); if (st !== stageOf(p)) { p.status = STAGE[st].status; if (st === "requested") p.connection = "sent"; if (STAGE[st].i >= STAGE.connected.i && st !== "closed" && p.connection === "sent") p.connection = "accepted"; }
+    const lt = fd.get("logtype");
+    if (lt) crm.interactions.push({id: uid("i"), date: today(), person: p.name, company: p.company, type: lt, detail: fd.get("logdetail") || TYPES[lt], outcome: "", verified: "yes"});
+  });
+}
+function editApp(idx) {
+  const isNew = idx == null; const a = isNew ? {company:"", role:"", location:"", channel:"", contact:"", applied:today(), stage:"Applied", next_step:"", url:"", notes:""} : crm.applications[idx];
+  openDrawer(drawerShell(isNew ? "New application" : a.company, a.role, `
+    <div class="row2">${field("company", "Company", a.company, "text", 'required list="companylist"')}${field("role", "Role", a.role, "text", "required")}</div>
+    <datalist id="companylist">${crm.companies.map((c) => `<option value="${esc(c.company)}">`).join("")}</datalist>
+    <div class="row2">${selectField("stage", "Stage", a.stage, APP_STAGES)}${field("applied", "Applied on", a.applied, "date")}</div>
+    ${field("next_step", "Next step", a.next_step)}
+    <div class="row2">${field("location", "Location", a.location)}${field("channel", "Channel", a.channel)}</div>
+    <div class="row2">${field("contact", "Contact", a.contact, "text", 'list="peoplelist"')}${field("url", "Job URL", a.url, "url")}</div>
+    <datalist id="peoplelist">${crm.people.map((p) => `<option value="${esc(p.name)}">`).join("")}</datalist>
+    ${field("notes", "Notes", a.notes, "textarea")}
+    ${isNew ? "" : `<button class="btn sm" type="button" id="delapp" style="align-self:flex-start;color:var(--bad)">Delete application</button>`}`), (fd) => {
+    const prev = a.stage;
+    for (const k of ["company","role","stage","applied","next_step","location","channel","contact","url","notes"]) a[k] = fd.get(k);
+    if (isNew) { crm.applications.push(a); crm.interactions.push({id: uid("i"), date: a.applied || today(), person: a.contact, company: a.company, type: "application", detail: `Applied: ${a.role}`, outcome: a.stage, verified: "yes"}); }
+    else if (prev !== a.stage) crm.interactions.push({id: uid("i"), date: today(), person: a.contact, company: a.company, type: "application", detail: `${a.role}: ${prev} → ${a.stage}`, outcome: a.stage, verified: "yes"});
+  });
+  const del = $("#delapp"); if (del) del.onclick = () => { if (window.confirm(`Delete the ${a.company} application?`)) { crm.applications.splice(idx, 1); closeDrawer(); save(); render(); } };
+}
+function editAct(id) {
+  const isNew = id == null; const i = isNew ? {date: today(), person:"", company:"", type:"message", detail:"", outcome:"", verified:"yes"} : crm.interactions.find((x) => x.id === id);
+  openDrawer(drawerShell(isNew ? "Log activity" : "Edit activity", "", `
+    <div class="row2">${field("date", "Date", i.date, "date", "required")}${selectField("type", "Kind", i.type, Object.entries(TYPES).map(([v, l]) => ({v, l})))}</div>
+    <div class="row2">${field("person", "Person", i.person, "text", 'list="peoplelist"')}${field("company", "Company", i.company, "text", 'list="companylist"')}</div>
+    <datalist id="peoplelist">${crm.people.map((p) => `<option value="${esc(p.name)}">`).join("")}</datalist>
+    <datalist id="companylist">${crm.companies.map((c) => `<option value="${esc(c.company)}">`).join("")}</datalist>
+    ${field("detail", "Detail", i.detail, "textarea", "required")}
+    <div class="row2">${field("outcome", "Outcome", i.outcome)}${selectField("verified", "Verified", i.verified || "yes", ["yes", "not re-checked", "no"])}</div>
+    ${isNew ? "" : `<button class="btn sm" type="button" id="delact" style="align-self:flex-start;color:var(--bad)">Delete entry</button>`}`), (fd) => {
+    for (const k of ["date","type","person","company","detail","outcome","verified"]) i[k] = fd.get(k);
+    if (isNew) { i.id = uid("i"); crm.interactions.push(i); }
+    const p = crm.people.find((x) => x.name === i.person);
+    if (p) { const map = {message:"messaged", reply:"replied", interview:"interviewing", connect:"requested", accepted:"connected", comment:"commented"}; const st = map[i.type];
+      if (st && STAGE[st].i > STAGE[stageOf(p)].i) { p.status = STAGE[st].status; if (st === "requested") p.connection = "sent"; if (st === "connected") p.connection = "accepted"; } }
+  });
+  const del = $("#delact"); if (del) del.onclick = () => { if (window.confirm("Delete this log entry?")) { crm.interactions.splice(crm.interactions.indexOf(i), 1); closeDrawer(); save(); render(); } };
+}
+function editCompany(idx) {
+  const c = crm.companies[idx];
+  openDrawer(drawerShell(c.company, [c.sector, c.city].filter(Boolean).join(" · "), `
+    <div class="row2">${selectField("fit_score", "Fit (1–5)", String(c.fit_score), ["1","2","3","4","5"])}${field("roles_seen", "Roles seen", c.roles_seen, "number", 'min="0"')}</div>
+    <div class="row2">${selectField("in_pipeline", "In pipeline", c.in_pipeline, ["yes","no"])}${selectField("followed", "Followed", c.followed, ["yes","no"])}</div>
+    <div class="field"><label>Stack</label><div class="ctx">${esc(c.mobile_stack)}</div></div>
+    <div class="field"><label>Roles</label><div class="ctx">${esc(c.role_titles)}</div>${safeUrl(c.role_url) ? `<a class="ctx" target="_blank" rel="noopener" href="${esc(c.role_url)}">${ICON_EXT} Role link</a>` : ""}</div>
+    ${field("notes", "Notes", c.notes, "textarea", 'style="min-height:180px"')}
+    <div class="field"><label>Contacts here</label><div class="ctx">${crm.people.filter((p) => p.company === c.company).map((p) => esc(p.name) + " (" + STAGE[stageOf(p)].label + ")").join(", ") || "None"}</div></div>`, c.linkedin_company_url), (fd) => {
+    c.fit_score = +fd.get("fit_score"); c.roles_seen = +fd.get("roles_seen") || 0; c.in_pipeline = fd.get("in_pipeline"); c.followed = fd.get("followed"); c.notes = fd.get("notes");
+  });
+}
+
+/* ---------- render + events ---------- */
+const main = $("#main");
+function render() {
+  const m = metrics();
+  const nr = $("#nav-replies"); nr.hidden = !m.awaiting; nr.textContent = m.awaiting;
+  const nt = $("#nav-tasks"); const overdue = crm.tasks.filter((t) => !t.done && t.due && t.due <= today()).length; nt.hidden = !overdue; nt.textContent = overdue;
+  $$(".navlink").forEach((a) => a.dataset.view === ui.view ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  const secondaryActive = ["applications", "companies", "tasks"].includes(ui.view);
+  $("#more-btn").classList.toggle("active", secondaryActive);
+  const nm = $("#nav-more"); nm.hidden = !overdue; nm.textContent = overdue;
+  closeMore();
+  const focusQ = document.activeElement && document.activeElement.id === "q"; const caret = focusQ ? document.activeElement.selectionStart : 0;
+  main.innerHTML = views[ui.view]();
+  if (ui.view === "overview") drawDaily();
+  if (focusQ) { const q = $("#q"); q && (q.focus(), q.setSelectionRange(caret, caret)); }
+}
+function route() {
+  const v = (location.hash || "#overview").slice(1);
+  const next = views[v] ? v : "overview";
+  if (next !== ui.view) { ui.q = ""; ui.type = ""; }
+  ui.view = next; render();
+}
+window.addEventListener("hashchange", route);
+const moreBtn = $("#more-btn"), moreMenu = $("#more-menu");
+function closeMore() { moreMenu.hidden = true; moreBtn.setAttribute("aria-expanded", "false"); }
+moreBtn.onclick = (e) => { e.stopPropagation(); const open = moreMenu.hidden; moreMenu.hidden = !open; moreBtn.setAttribute("aria-expanded", String(open)); if (open) $("a", moreMenu).focus(); };
+document.addEventListener("click", (e) => { if (!moreMenu.hidden && !moreMenu.contains(e.target)) closeMore(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !moreMenu.hidden) { closeMore(); moreBtn.focus(); } });
+let rzTimer = null, lastW = 0;
+new ResizeObserver(() => { clearTimeout(rzTimer); rzTimer = setTimeout(() => { const el = $("#daily"); if (el && el.clientWidth !== lastW) { lastW = el.clientWidth; drawDaily(); } }, 80); }).observe(document.getElementById("main"));
+
+main.addEventListener("input", (e) => {
+  if (e.target.id === "q") { ui.q = e.target.value; render(); }
+});
+main.addEventListener("change", (e) => {
+  const t = e.target;
+  if (t.id === "segment") { ui.segment = t.value; render(); }
+  if (t.id === "atype") { ui.type = t.value; render(); }
+  if (t.dataset.task) { const k = crm.tasks.find((x) => x.id === t.dataset.task); k.done = t.checked; save(); render(); }
+});
+main.addEventListener("submit", (e) => {
+  if (e.target.id !== "taskform") return; e.preventDefault();
+  crm.tasks.push({id: uid("t"), title: $("#ttitle").value.trim(), area: $("#tarea").value.trim(), due: $("#tdue").value, done: false});
+  save(); render(); $("#ttitle") && $("#ttitle").focus();
+});
+main.addEventListener("click", (e) => {
+  const t = e.target.closest("button,tr[tabindex],th[data-sort]"); if (!t) return;
+  const d = t.dataset;
+  if (d.stage !== undefined) { ui.stage = d.stage; render(); }
+  else if (d.sort) { const [v, k] = d.sort.split(":"); const s = ui.sort[v] || {}; ui.sort[v] = {k, d: s.k === k ? -s.d : 1}; render(); }
+  else if (d.person !== undefined) editPerson(+d.person);
+  else if (d.app !== undefined) editApp(+d.app);
+  else if (d.act !== undefined) editAct(d.act);
+  else if (d.company !== undefined) editCompany(+d.company);
+  else if ("newperson" in d) editPerson(null);
+  else if ("newapp" in d) editApp(null);
+  else if ("newact" in d) editAct(null);
+  else if (d.deltask) { if (window.confirm("Delete this task?")) { crm.tasks = crm.tasks.filter((x) => x.id !== d.deltask); save(); render(); } }
+  else if (d.rfilter) { ui.rfilter = d.rfilter; render(); }
+  else if (d.decide) { const cur = crm.reply_decisions[d.decide] || {}; crm.reply_decisions[d.decide] = {...cur, decision: cur.decision === d.v ? "" : d.v, at: today()}; save(); render(); }
+  else if (d.logreply) {
+    const r = replies.items.find((x) => x.id === d.logreply); if (!r) return;
+    crm.interactions.push({id: uid("i"), date: r.date || today(), person: r.person, company: r.company || "", type: "reply", detail: `${r.channel}: ${(r.their_text || "").slice(0, 240)}`, outcome: "reply received", verified: "yes"});
+    const p = crm.people.find((x) => x.name === r.person);
+    if (p && STAGE[stageOf(p)].i < STAGE.replied.i) { p.status = "replied"; p.next_action = p.next_action || "answer reply"; }
+    crm.reply_decisions[r.id] = {...(crm.reply_decisions[r.id] || {}), logged: true, at: today()}; save(); render();
+  }
+  else if (t.id === "apply-conn") {
+    let n = 0;
+    for (const c of replies.connections) { const p = crm.people.find((x) => x.name === c.person); if (!p || !["accepted", "pending"].includes(c.status)) continue;
+      const v = c.status === "accepted" ? "accepted" : "sent"; if (p.connection !== v) { p.connection = v; n++; if (v === "accepted" && STAGE[stageOf(p)].i < STAGE.connected.i) p.status = "connected"; } }
+    crm.interactions.filter((i) => i.type === "accepted" && /^no/.test(i.verified || "")).forEach((i) => { const c = replies.connections.find((x) => x.person === i.person); if (c) i.verified = c.status === "accepted" ? "yes" : "no: " + c.status; });
+    save(); render(); setSave("", `Updated ${n} contacts`);
+  }
+});
+main.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches("tr[tabindex]")) e.target.click(); });
+
+const themeKey = "jh-theme";
+const applyTheme = (t) => document.documentElement.setAttribute("data-theme", t);
+applyTheme(localStorage.getItem(themeKey) || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+$$(".theme-btn").forEach((b) => b.onclick = () => { const t = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"; applyTheme(t); localStorage.setItem(themeKey, t); ui.view === "overview" && drawDaily(); });
+
+load().then(route).catch((e) => { setSave("err", "Load failed"); main.innerHTML = `<div class="card empty">Couldn't load data: ${esc(e.message)}. Is tracker/server.py running?</div>`; });
+</script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+"""Local job-hunt tracker.
+
+Run:  python3 tracker/server.py   then open http://127.0.0.1:8765
+
+Serves tracker/index.html and reads/writes ../linkedin_crm.json (the source of truth).
+Every save keeps a timestamped copy of the previous file in ../.backup/.
+Only listens on 127.0.0.1.
+"""
+import glob
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlsplit
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.environ.get("JOBHUNT_ROOT") or os.path.dirname(HERE))
+CRM = os.path.join(ROOT, "linkedin_crm.json")
+BACKUP_DIR = os.path.join(ROOT, ".backup")
+REPLIES_GLOB = os.path.join(ROOT, ".tmp", "linkedin_replies_*.json")
+PORT = int(os.environ.get("PORT", "8765"))
+MAX_BACKUPS = 50
+
+
+def latest_replies():
+    files = sorted(glob.glob(REPLIES_GLOB))
+    if not files:
+        return {"file": None, "items": [], "no_reply_yet": [], "connections": [], "duplicates_or_problems": []}
+    with open(files[-1], encoding="utf-8") as f:
+        data = json.load(f)
+    data["file"] = os.path.relpath(files[-1], ROOT)
+    return data
+
+
+def backup():
+    os.makedirs(BACKUP_DIR, exist_ok=True)
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    shutil.copy2(CRM, os.path.join(BACKUP_DIR, f"linkedin_crm.{stamp}.json"))
+    old = sorted(glob.glob(os.path.join(BACKUP_DIR, "linkedin_crm.2*.json")))
+    for path in old[:-MAX_BACKUPS]:
+        os.remove(path)
+
+
+def rebuild_xlsx():
+    """Best effort: keep linkedin_crm.xlsx in step if openpyxl is installed."""
+    try:
+        import openpyxl  # noqa: F401
+        cmd = [sys.executable, "build_crm.py"]
+    except ImportError:
+        if not shutil.which("uv"):
+            return False
+        cmd = ["uv", "run", "--with", "openpyxl", "python3", "build_crm.py"]
+    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    return r.returncode == 0
+
+
+class Handler(BaseHTTPRequestHandler):
+    def _send(self, code, body, ctype="application/json"):
+        data = body if isinstance(body, bytes) else body.encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", ctype + "; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        self.path = urlsplit(self.path).path
+        if self.path in ("/", "/index.html"):
+            with open(os.path.join(HERE, "index.html"), "rb") as f:
+                return self._send(200, f.read(), "text/html")
+        if self.path == "/api/crm":
+            with open(CRM, "rb") as f:
+                return self._send(200, f.read())
+        if self.path == "/api/replies":
+            return self._send(200, json.dumps(latest_replies(), ensure_ascii=False))
+        self._send(404, '{"error":"not found"}')
+
+    def do_PUT(self):
+        if urlsplit(self.path).path != "/api/crm":
+            return self._send(404, '{"error":"not found"}')
+        n = int(self.headers.get("Content-Length", "0"))
+        try:
+            data = json.loads(self.rfile.read(n).decode("utf-8"))
+            assert isinstance(data, dict) and isinstance(data.get("people"), list)
+        except Exception as e:  # reject anything that isn't a CRM document
+            return self._send(400, json.dumps({"error": f"bad CRM document: {e}"}))
+        data.setdefault("meta", {})["updated"] = time.strftime("%Y-%m-%d %H:%M")
+        backup()
+        tmp = CRM + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=1)
+        os.replace(tmp, CRM)
+        xlsx = rebuild_xlsx()
+        self._send(200, json.dumps({"ok": True, "updated": data["meta"]["updated"], "xlsx": xlsx}))
+
+    def log_message(self, fmt, *args):
+        sys.stderr.write("%s\n" % (fmt % args))
+
+
+if __name__ == "__main__":
+    print(f"Job hunt tracker on http://127.0.0.1:{PORT}  (data: {CRM})")
+    ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
