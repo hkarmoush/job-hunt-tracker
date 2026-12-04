@@ -801,5 +801,6 @@ $$(".theme-btn").forEach((b) => b.onclick = () => { const t = document.documentE
 load().then(route).catch((e) => { setSave("err", "Load failed"); main.innerHTML = `<div class="card empty">Couldn't load data: ${esc(e.message)}. Is tracker/server.py running?</div>`; });
 </script>
 <script src="/fx/vibe.js"></script>
+<script src="/fx/motion.js"></script>
 </body>
 </html>
