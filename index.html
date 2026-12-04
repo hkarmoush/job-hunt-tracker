@@ -230,12 +230,14 @@ td .sub{display:block;color:var(--muted);font-size:12px;max-width:380px;overflow
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<link rel="stylesheet" href="/fx/vibe.css">
 </head>
 <body>
 <div class="app">
   <header class="mbar">
     <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Job Hunt</div>
     <div class="save" role="status" aria-live="polite"><span class="dot"></span><span class="save-text">Loading…</span></div>
+    <button class="btn ghost icon vibe-btn" type="button" aria-pressed="true" aria-label="Vibe mode"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.5l-1.9-5.9L4 10.7l6.1-1.9z"/><path d="M19 3v4M21 5h-4M5 17v4M7 19H3"/></svg></button>
     <button class="btn ghost icon theme-btn" type="button" aria-label="Toggle dark mode"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
   </header>
   <nav class="side" aria-label="Sections">
@@ -250,6 +252,7 @@ td .sub{display:block;color:var(--muted);font-size:12px;max-width:380px;overflow
     <button class="navlink more-btn" type="button" id="more-btn" aria-expanded="false" aria-controls="more-menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span class="lbl">More</span><span class="count" id="nav-more" hidden></span></button>
     <div class="side-foot">
       <div class="save" role="status" aria-live="polite"><span class="dot"></span><span class="save-text">Loading…</span></div>
+      <button class="btn sm vibe-btn" type="button" aria-pressed="true" aria-label="Vibe mode"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.5l-1.9-5.9L4 10.7l6.1-1.9z"/><path d="M19 3v4M21 5h-4M5 17v4M7 19H3"/></svg><span class="lbl">Vibe</span></button>
       <button class="btn sm theme-btn" type="button" aria-label="Toggle dark mode"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span class="lbl">Theme</span></button>
     </div>
   </nav>
@@ -313,7 +316,37 @@ const ui = {view:"overview", q:"", stage:"", segment:"", type:"", sort:{}, };
 /* ---------- persistence ---------- */
 function setSave(state, text) { $$(".save").forEach((el) => { el.className = "save " + state; $(".save-text", el).textContent = text; }); }
 let saveTimer = null;
+/* ---------- fx hooks: other scripts listen to jh:* events ---------- */
+const emit = (name, detail = {}) => document.dispatchEvent(new CustomEvent("jh:" + name, {detail}));
+let snap = null;
+function snapshot() {
+  return {
+    stages: Object.fromEntries(crm.people.map((p) => [p.name, stageOf(p)])),
+    apps: Object.fromEntries(crm.applications.map((a) => [a.company + "|" + a.role, a.stage])),
+    tasks: Object.fromEntries(crm.tasks.map((t) => [t.id, !!t.done])),
+    awaiting: metrics().awaiting,
+    touches: crm.interactions.length,
+  };
+}
+function diffEmit() {
+  const now = snapshot(), was = snap; snap = now;
+  if (!was) return;
+  for (const [name, st] of Object.entries(now.stages)) {
+    const before = was.stages[name];
+    if (before && before !== st) emit("stage", {name, from: before, to: st, up: STAGE[st].i > STAGE[before].i});
+  }
+  for (const [k, st] of Object.entries(now.apps)) {
+    if (was.apps[k] !== st) emit("appstage", {company: k.split("|")[0], role: k.split("|")[1], from: was.apps[k] || null, to: st});
+  }
+  for (const [id, done] of Object.entries(now.tasks)) if (done && was.tasks[id] === false) emit("taskdone", {id});
+  if (was.awaiting > 0 && now.awaiting === 0) emit("inboxzero");
+  if (now.touches > was.touches) emit("logged", {count: now.touches - was.touches});
+  emit("change", {was, now});
+}
+window.JH = {get crm() { return crm; }, get replies() { return replies; }, get view() { return ui.view; }, stageOf, STAGE, metrics, today, emit};
+
 function save() {
+  diffEmit();
   clearTimeout(saveTimer);
   setSave("busy", "Saving…");
   saveTimer = setTimeout(async () => {
@@ -332,6 +365,8 @@ async function load() {
   crm.applications ||= []; crm.tasks ||= []; crm.reply_decisions ||= {};
   crm.interactions.forEach((i) => { i.id ||= uid("i"); });
   setSave("", "Data " + (crm.meta?.updated || "loaded"));
+  snap = snapshot();
+  emit("ready");
 }
 
 /* ---------- derived ---------- */
@@ -694,6 +729,7 @@ function render() {
   const focusQ = document.activeElement && document.activeElement.id === "q"; const caret = focusQ ? document.activeElement.selectionStart : 0;
   main.innerHTML = views[ui.view]();
   if (ui.view === "overview") drawDaily();
+  emit("render", {view: ui.view});
   if (focusQ) { const q = $("#q"); q && (q.focus(), q.setSelectionRange(caret, caret)); }
 }
 function route() {
@@ -739,7 +775,7 @@ main.addEventListener("click", (e) => {
   else if ("newact" in d) editAct(null);
   else if (d.deltask) { if (window.confirm("Delete this task?")) { crm.tasks = crm.tasks.filter((x) => x.id !== d.deltask); save(); render(); } }
   else if (d.rfilter) { ui.rfilter = d.rfilter; render(); }
-  else if (d.decide) { const cur = crm.reply_decisions[d.decide] || {}; crm.reply_decisions[d.decide] = {...cur, decision: cur.decision === d.v ? "" : d.v, at: today()}; save(); render(); }
+  else if (d.decide) { const cur = crm.reply_decisions[d.decide] || {}; crm.reply_decisions[d.decide] = {...cur, decision: cur.decision === d.v ? "" : d.v, at: today()}; emit("decide", {id: d.decide, decision: crm.reply_decisions[d.decide].decision}); save(); render(); }
   else if (d.logreply) {
     const r = replies.items.find((x) => x.id === d.logreply); if (!r) return;
     crm.interactions.push({id: uid("i"), date: r.date || today(), person: r.person, company: r.company || "", type: "reply", detail: `${r.channel}: ${(r.their_text || "").slice(0, 240)}`, outcome: "reply received", verified: "yes"});
@@ -764,5 +800,6 @@ $$(".theme-btn").forEach((b) => b.onclick = () => { const t = document.documentE
 
 load().then(route).catch((e) => { setSave("err", "Load failed"); main.innerHTML = `<div class="card empty">Couldn't load data: ${esc(e.message)}. Is tracker/server.py running?</div>`; });
 </script>
+<script src="/fx/vibe.js"></script>
 </body>
 </html>
