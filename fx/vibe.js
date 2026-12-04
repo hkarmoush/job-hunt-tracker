@@ -106,11 +106,11 @@
   function burst(at, {count = 120, power = 13, spread = Math.PI * 2, angle = -Math.PI / 2, colors = palette(), life = [2.2, 3.6]} = {}) {
     for (let i = 0; i < count; i++) {
       const a = angle + rnd(-spread / 2, spread / 2), v = rnd(power * 0.35, power);
-      add({kind: "confetti", x: at.x, y: at.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0.32, drag: 0.965, rot: rnd(0, 6), vr: rnd(-0.25, 0.25),
+      add({kind: "confetti", x: at.x, y: at.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0.1, drag: 0.955, rot: rnd(0, 6), vr: rnd(-0.25, 0.25),
         seed: rnd(0, 6), size: rnd(6, 11), shape: Math.random() < 0.7 ? 0 : 1, color: pick(colors), life: rnd(...life), fade: 0.8});
     }
   }
-  function cannons(power = 20) {
+  function cannons(power = 30) {
     const c = palette();
     burst({x: -10, y: innerHeight + 10}, {count: 110, power, spread: 0.55, angle: -Math.PI / 3, colors: c});
     burst({x: innerWidth + 10, y: innerHeight + 10}, {count: 110, power, spread: 0.55, angle: -Math.PI * 2 / 3, colors: c});
@@ -202,7 +202,7 @@
     else if (d.to === "interviewing") { big(); burst(origin(), {count: 160}); cannons(); toast(pick(LINES.interviewing), {sub: d.name, tone: "win", big: true}); }
   });
   on("appstage", (d) => {
-    if (d.to === "Offer") { big(); VIBE.flash(); fireworks(6); cannons(24); toast("OFFER!!!", {sub: `${d.company} · ${d.role}`, tone: "win", big: true, ms: 5000}); }
+    if (d.to === "Offer") { big(); VIBE.flash(); fireworks(6); cannons(34); toast("OFFER!!!", {sub: `${d.company} · ${d.role}`, tone: "win", big: true, ms: 5000}); }
     else if (/Interview|Final|Screening/.test(d.to)) { big(); burst(origin(), {count: 150}); cannons(); toast(pick(LINES.interviewing), {sub: d.company, tone: "win"}); }
     else if (!d.from || d.to === "Applied") { big(); burst(origin(), {count: 90, power: 10}); toast(pick(LINES.applied), {sub: d.company}); }
   });

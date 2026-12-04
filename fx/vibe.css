@@ -1,6 +1,8 @@
 /* Vibe mode: celebration layer. Everything here is gated on html[data-vibe="on"]. */
 .vibe-btn[aria-pressed="true"]{color:var(--accent)}
 .vibe-btn:disabled{opacity:.45;cursor:not-allowed}
+@media (max-width:900px){.mbar .brand{white-space:nowrap}}
+@media (max-width:480px){.mbar .save .save-text{display:none}}
 .vibe-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60}
 .vibe-flash{position:fixed;inset:0;pointer-events:none;z-index:59;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.9),rgba(255,214,102,.35) 40%,transparent 70%);opacity:0}
 
