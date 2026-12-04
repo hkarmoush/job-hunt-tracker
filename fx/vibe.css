@@ -1,0 +1,20 @@
+/* Vibe mode: celebration layer. Everything here is gated on html[data-vibe="on"]. */
+.vibe-btn[aria-pressed="true"]{color:var(--accent)}
+.vibe-btn:disabled{opacity:.45;cursor:not-allowed}
+@media (max-width:900px){.mbar .brand{white-space:nowrap}}
+@media (max-width:480px){.mbar .save .save-text{display:none}}
+.vibe-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60}
+.vibe-flash{position:fixed;inset:0;pointer-events:none;z-index:59;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.9),rgba(255,214,102,.35) 40%,transparent 70%);opacity:0}
+
+.vibe-toasts{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);z-index:61;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;width:min(92vw,460px)}
+.vibe-toast{pointer-events:auto;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:10px 16px;font-weight:600;box-shadow:0 12px 32px rgba(0,0,0,.18);display:flex;align-items:center;gap:10px;max-width:100%}
+.vibe-toast .vt-icon{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--primary-soft);color:var(--primary)}
+.vibe-toast.win .vt-icon{background:var(--accent-soft);color:var(--accent)}
+.vibe-toast.big{font-size:17px;padding:14px 20px;border-color:var(--accent)}
+.vibe-toast small{display:block;font-weight:500;color:var(--muted);font-size:12.5px}
+
+/* task done: checkbox pop + animated strike */
+html[data-vibe="on"] .tasks li.just-done .t{text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 0.78em/0 1.5px no-repeat;animation:vibe-strike .5s cubic-bezier(.65,0,.35,1) forwards}
+@keyframes vibe-strike{to{background-size:100% 1.5px}}
+
+@media (max-width:900px){.vibe-toasts{top:calc(64px + env(safe-area-inset-top))}}

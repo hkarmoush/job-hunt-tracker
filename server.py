@@ -9,6 +9,7 @@ Only listens on 127.0.0.1.
 import glob
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -72,6 +73,13 @@ class Handler(BaseHTTPRequestHandler):
         if self.path in ("/", "/index.html"):
             with open(os.path.join(HERE, "index.html"), "rb") as f:
                 return self._send(200, f.read(), "text/html")
+        m = re.fullmatch(r"/fx/([a-z0-9-]+\.(js|css))", self.path)
+        if m:
+            path = os.path.join(HERE, "fx", m.group(1))
+            if not os.path.isfile(path):
+                return self._send(404, '{"error":"not found"}')
+            with open(path, "rb") as f:
+                return self._send(200, f.read(), "text/javascript" if m.group(2) == "js" else "text/css")
         if self.path == "/api/crm":
             with open(CRM, "rb") as f:
                 return self._send(200, f.read())
