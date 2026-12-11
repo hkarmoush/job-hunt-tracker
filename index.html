@@ -123,6 +123,11 @@ td .sub{display:block;color:var(--muted);font-size:12px;max-width:380px;overflow
 .tasks .done .t{text-decoration:line-through;color:var(--muted)}
 .tasks .meta{font-size:12px;color:var(--muted)}
 .overdue{color:var(--bad);font-weight:600}
+.due li{flex-wrap:wrap}
+.due .t{min-width:200px}
+.due .acts{display:flex;gap:4px;flex-wrap:wrap;flex:none}
+.notice{border-left:4px solid var(--warn);margin-bottom:var(--s3)}
+.notice ul{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--muted)}
 .replies{display:flex;flex-direction:column;gap:var(--s3)}
 .rcard{display:grid;grid-template-columns:1fr auto;gap:var(--s3)}
 .rcard>div{min-width:0}
@@ -242,13 +247,15 @@ td .sub{display:block;color:var(--muted);font-size:12px;max-width:380px;overflow
   </header>
   <nav class="side" aria-label="Sections">
     <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg><span class="lbl">Job Hunt</span></div>
-    <a class="navlink" href="#overview" data-view="overview" title="Overview"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg><span class="lbl">Overview</span></a>
+    <a class="navlink" href="#today" data-view="today" title="Today"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg><span class="lbl">Today</span><span class="count" id="nav-today" hidden></span></a>
+    <a class="navlink" href="#leads" data-view="leads" title="Leads"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span class="lbl">Leads</span><span class="count" id="nav-leads" hidden></span></a>
     <a class="navlink" href="#replies" data-view="replies" title="Replies"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><span class="lbl">Replies</span><span class="count" id="nav-replies" hidden></span></a>
     <a class="navlink" href="#contacts" data-view="contacts" title="Contacts"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="lbl">Contacts</span></a>
     <a class="navlink secondary" href="#applications" data-view="applications" title="Applications"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg><span class="lbl">Applications</span></a>
-    <a class="navlink" href="#activity" data-view="activity" title="Activity"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span class="lbl">Activity</span></a>
+    <a class="navlink secondary" href="#activity" data-view="activity" title="Activity"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span class="lbl">Activity</span></a>
     <a class="navlink secondary" href="#companies" data-view="companies" title="Companies"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/></svg><span class="lbl">Companies</span></a>
     <a class="navlink secondary" href="#tasks" data-view="tasks" title="Tasks"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span class="lbl">Tasks</span><span class="count" id="nav-tasks" hidden></span></a>
+    <a class="navlink secondary" href="#overview" data-view="overview" title="Overview"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg><span class="lbl">Overview</span></a>
     <button class="navlink more-btn" type="button" id="more-btn" aria-expanded="false" aria-controls="more-menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span class="lbl">More</span><span class="count" id="nav-more" hidden></span></button>
     <div class="side-foot">
       <div class="save" role="status" aria-live="polite"><span class="dot"></span><span class="save-text">Loading…</span></div>
@@ -260,6 +267,8 @@ td .sub{display:block;color:var(--muted);font-size:12px;max-width:380px;overflow
     <a class="navlink" href="#applications" data-view="applications"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg><span class="lbl">Applications</span></a>
     <a class="navlink" href="#companies" data-view="companies"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/></svg><span class="lbl">Companies</span></a>
     <a class="navlink" href="#tasks" data-view="tasks"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span class="lbl">Tasks</span></a>
+    <a class="navlink" href="#activity" data-view="activity"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span class="lbl">Activity</span></a>
+    <a class="navlink" href="#overview" data-view="overview"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg><span class="lbl">Overview</span></a>
   </div>
   <main id="main" tabindex="-1"></main>
 </div>
@@ -274,6 +283,7 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl = (u) => /^https?:\/\//i.test(u || "") ? u : "";
 const today = () => new Date().toISOString().slice(0, 10);
+const addDays = (d, n) => { const x = new Date((d || today()).slice(0, 10) + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 const fmtDate = (d) => { if (!d) return "—"; const x = new Date(d.slice(0,10) + "T00:00:00Z"); return isNaN(x) ? esc(d) : x.toLocaleDateString(undefined, {day:"numeric", month:"short", timeZone:"UTC"}); };
 const pct = (a, b) => b ? Math.round(a / b * 100) + "%" : "—";
 const uid = (p) => p + Math.random().toString(36).slice(2, 8);
@@ -310,8 +320,9 @@ const TYPES = {follow:"Follow", comment:"Comment", connect:"Connection request",
 const TYPE_COLOR = {follow:"--c2", comment:"--c3", connect:"--c4", message:"--c1", accepted:"--c5", reply:"--c6", interview:"--c7", application:"--c4", note:"--c3"};
 const APP_STAGES = ["Saved", "Asked to apply", "Applied", "Screening", "Interview round 1", "Interview round 2", "Final round", "Offer", "Rejected", "Withdrawn"];
 
-let crm = null, replies = null;
-const ui = {view:"overview", q:"", stage:"", segment:"", type:"", sort:{}, };
+let crm = null, replies = null, feed = {leads: []};
+const CLOSED_APP = ["Rejected", "Withdrawn"];
+const ui = {view:"today", q:"", stage:"", segment:"", type:"", sort:{}, };
 
 /* ---------- persistence ---------- */
 function setSave(state, text) { $$(".save").forEach((el) => { el.className = "save " + state; $(".save-text", el).textContent = text; }); }
@@ -365,6 +376,7 @@ async function load() {
   crm.applications ||= []; crm.tasks ||= []; crm.reply_decisions ||= {};
   crm.interactions.forEach((i) => { i.id ||= uid("i"); });
   setSave("", "Data " + (crm.meta?.updated || "loaded"));
+  await loadFeed();
   snap = snapshot();
   emit("ready");
 }
@@ -391,8 +403,129 @@ function metrics() {
     untouched: stages.filter((s) => s === "identified" || s === "verified").length};
 }
 
+/* ---------- follow-ups ---------- */
+// Everything with a date: open tasks, live applications, contacts with a next step.
+function dueItems() {
+  const out = [];
+  crm.tasks.forEach((t) => { if (!t.done && t.due) out.push({kind: "task", ref: t.id, date: t.due, title: t.title, sub: t.area || ""}); });
+  crm.applications.forEach((a, i) => { if (a.next_date && !CLOSED_APP.includes(a.stage)) out.push({kind: "app", ref: i, date: a.next_date, title: a.next_step || "Follow up", sub: [a.company, a.role, a.stage].filter(Boolean).join(" · ")}); });
+  crm.people.forEach((p, i) => { if (p.next_date && stageOf(p) !== "closed") out.push({kind: "person", ref: i, date: p.next_date, title: p.next_action || "Follow up", sub: [p.name, p.company].filter(Boolean).join(" · ")}); });
+  return out.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+}
+const dueTarget = (d) => d.kind === "task" ? crm.tasks.find((x) => x.id === d.ref) : d.kind === "app" ? crm.applications[+d.ref] : crm.people[+d.ref];
+function dueRow(it, soon) {
+  const late = Math.round((new Date(today()) - new Date(it.date)) / 864e5);
+  const [label, cls] = {task: ["Task", "b-info"], app: ["Application", "b-acc"], person: ["Contact", "b-prim"]}[it.kind];
+  const ref = `data-kind="${it.kind}" data-ref="${esc(it.ref)}"`;
+  return `<li><span class="badge ${cls}" style="margin-top:2px">${label}</span>
+    <div class="t">${esc(it.title)}<div class="meta">${it.sub ? esc(it.sub) + " · " : ""}<span class="${late > 0 ? "overdue" : ""}">${late > 0 ? `${late} day${late > 1 ? "s" : ""} overdue` : late === 0 ? "due today" : "due " + fmtDate(it.date)}</span></div></div>
+    <div class="acts">${it.kind === "task" ? `<button class="btn sm" data-duedone ${ref}>Done</button>` : `<button class="btn sm" data-dueopen ${ref}>Update</button>`}
+      ${soon ? "" : [[1, "+1d"], [3, "+3d"], [7, "+1w"]].map(([n, l]) => `<button class="btn sm ghost" data-snooze="${n}" ${ref} aria-label="Move ${n} day${n > 1 ? "s" : ""} later: ${esc(it.title)}">${l}</button>`).join("")}</div></li>`;
+}
+// A logged touch sets the next date: chase a DM after 5 days, a request after 7, act on a reply or acceptance today.
+function touchFollowUp(p, type, date, keepDate, keepAction) {
+  const plan = {message: [5, "Follow up once if no reply"], connect: [7, "Check if accepted, then message"], accepted: [0, "Send the first message"], reply: [0, "Answer the reply"]}[type];
+  if (!p || !plan) return;
+  const d = addDays(date, plan[0]);
+  if (!keepDate) p.next_date = d < today() ? today() : d;
+  if (!keepAction) p.next_action = plan[1];
+}
+
+/* ---------- job feed ---------- */
+const cnorm = (v) => String(v || "").toLowerCase().replace(/\(.*?\)/g, " ").replace(/\b(llc|ltd|inc|co|company|group|technologies|technology|tech|solutions)\b/g, " ").replace(/[^a-z0-9؀-ۿ]+/g, " ").trim();
+const sameCo = (a, b) => { a = cnorm(a); b = cnorm(b); return !!a && !!b && (a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b + " ") || b.startsWith(a + " ")))); };
+const jobId = (u) => (/\/jobs\/view\/(\d+)/.exec(u || "") || [])[1] || "";
+// Feed rows plus what the CRM knows: already applied, target company, people you know there.
+function leadRows() {
+  return (feed.leads || []).map((l) => {
+    const tracked = l.status === "tracked" || crm.applications.some((a) => (jobId(a.url) && jobId(a.url) === jobId(l.url)) || (sameCo(a.company, l.company) && cnorm(a.role) === cnorm(l.title)));
+    const co = crm.companies.find((c) => sameCo(c.company, l.company));
+    const known = crm.people.filter((p) => sameCo(p.company, l.company)).sort((a, b) => (b.connection === "accepted") - (a.connection === "accepted"));
+    const why = [...(l.why || [])]; let score = l.score || 0;
+    if (co && co.fit_score >= 4) { score += 2; why.push("Target company"); }
+    if (known.some((p) => p.connection === "accepted")) { score += 3; why.push("You know someone there"); } else if (known.length) score += 1;
+    return {...l, status: tracked ? "tracked" : l.status, score, why, known};
+  }).sort((a, b) => b.score - a.score || ((a.posted || "") < (b.posted || "") ? 1 : -1));
+}
+function leadCard(l) {
+  const url = safeUrl(l.url);
+  return `<article class="card rcard${l.first_seen === today() ? " await" : ""}"><div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="who">${esc(l.title)}</span>
+        <span class="badge ${l.region === "Amman" ? "b-ok" : l.region === "Remote" ? "b-prim" : "b-info"}">${esc(l.region)}</span>
+        ${l.first_seen === today() ? `<span class="badge b-acc">New today</span>` : ""}</div>
+      <div class="head">${esc([l.company, l.location, l.source].filter(Boolean).join(" · "))}${l.posted ? " · posted " + fmtDate(l.posted) : ""}</div>
+      ${l.why.length ? `<div class="ctx">${esc(l.why.join(" · "))}</div>` : ""}
+      ${l.known.length ? `<div class="ctx"><b>You know:</b> ${l.known.slice(0, 4).map((p) => esc(p.name) + (p.connection === "accepted" ? " (connected)" : "")).join(", ")}</div>` : ""}
+    </div>
+    <div class="ractions">
+      ${l.status === "new" ? `<button class="btn sm primary" data-leadtrack="${esc(l.id)}">Track</button><button class="btn sm" data-leadstatus="${esc(l.id)}" data-v="dismissed">Dismiss</button>`
+        : l.status === "dismissed" ? `<button class="btn sm" data-leadstatus="${esc(l.id)}" data-v="new">Restore</button>` : `<span class="badge b-ok">In applications</span>`}
+      ${url ? `<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">${ICON_EXT}Open posting</a>` : ""}
+    </div></article>`;
+}
+function leadNotice() {
+  const errs = [feed.refresh_error, ...(feed.errors || [])].filter(Boolean);
+  return errs.length ? `<div class="card notice"><b>Some job sources did not answer</b><ul>${errs.map((e) => `<li>${esc(e)}</li>`).join("")}</ul></div>` : "";
+}
+let feedTimer = null;
+async function loadFeed() {
+  try { const r = await fetch("/api/leads"); feed = r.ok ? await r.json() : {leads: [], errors: ["The server has no job feed. Restart tracker/server.py."]}; }
+  catch { feed = {leads: [], errors: ["Could not load the job feed."]}; }
+  clearTimeout(feedTimer);
+  if (feed.refreshing) feedTimer = setTimeout(async () => { await loadFeed(); if (!feed.refreshing && ["today", "leads"].includes(ui.view) && drawer.hidden) render(); }, 5000);
+}
+async function postJSON(url, body) {
+  try { const r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body || {})}); return r.ok ? await r.json() : null; } catch { return null; }
+}
+async function refreshLeads() { await postJSON("/api/leads/refresh"); await loadFeed(); render(); }
+async function setLead(id, status) {
+  const l = (feed.leads || []).find((x) => x.id === id); if (!l) return;
+  const prev = l.status; l.status = status; render();
+  if (!await postJSON("/api/leads/status", {id, status})) { l.status = prev; setSave("err", "Lead not saved"); render(); }
+}
+function trackLead(id) {
+  const l = leadRows().find((x) => x.id === id); if (!l) return;
+  const who = l.known.find((p) => p.connection === "accepted");
+  crm.applications.push({company: l.company, role: l.title, location: l.location, channel: l.source || "Job feed", contact: who ? who.name : "", applied: "", stage: "Saved",
+    next_step: who ? `Ask ${who.name} for a referral, then apply` : "Apply", next_date: today(), url: l.url, notes: `From the job feed, first seen ${l.first_seen}.`});
+  save(); setLead(id, "tracked");
+}
+
 /* ---------- views ---------- */
 const views = {};
+views.today = () => {
+  const m = metrics(), t = today();
+  const items = dueItems(), due = items.filter((i) => i.date <= t), soon = items.filter((i) => i.date > t && i.date <= addDays(t, 7));
+  const leads = leadRows().filter((l) => l.status === "new");
+  const noDateApps = crm.applications.filter((a) => !CLOSED_APP.includes(a.stage) && a.stage !== "Offer" && !a.next_date).length;
+  const noDateTasks = crm.tasks.filter((x) => !x.done && !x.due).length;
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  return `
+  <header class="top"><div><h1>Today</h1><div class="sub">${new Date().toLocaleDateString(undefined, {weekday: "long", day: "numeric", month: "long"})} · ${due.length} due · ${plural(leads.length, "new lead", "new leads")}${m.awaiting ? ` · <a href="#replies">${plural(m.awaiting, "reply", "replies")} to triage</a>` : ""}</div></div></header>
+  <div class="grid">
+    <div class="card"><h2>Due today and overdue</h2>
+      ${due.length ? `<ul class="tasks due">${due.map((i) => dueRow(i)).join("")}</ul>` : `<div class="empty">Nothing due. Pick a lead below, or put a date on an application.</div>`}
+      ${noDateApps || noDateTasks ? `<p class="hint" style="margin:var(--s3) 0 0">No date yet: ${[noDateApps ? `<a href="#applications">${plural(noDateApps, "live application", "live applications")}</a>` : "", noDateTasks ? `<a href="#tasks">${plural(noDateTasks, "task", "tasks")}</a>` : ""].filter(Boolean).join(" and ")}.</p>` : ""}</div>
+    <section aria-label="New leads"><div style="display:flex;align-items:center"><div class="section-title" style="margin-top:0">New leads</div><div class="spacer"></div><a class="btn sm ghost" href="#leads">All leads</a></div>
+      ${leadNotice()}
+      <div class="replies">${leads.length ? leads.slice(0, 5).map(leadCard).join("") : `<div class="card empty">${feed.refreshing ? "Checking the job boards…" : "No new leads. Last checked: " + esc(feed.fetched_at || "never") + "."}</div>`}</div></section>
+    <div class="card"><h2>Coming up, next 7 days</h2>
+      ${soon.length ? `<ul class="tasks due">${soon.map((i) => dueRow(i, true)).join("")}</ul>` : `<div class="empty">Nothing scheduled.</div>`}</div>
+  </div>`;
+};
+views.leads = () => {
+  const all = leadRows(), f = ui.lfilter || "new", reg = ui.lregion || "";
+  const shown = all.filter((l) => l.status === f && (!reg || l.region === reg));
+  return `
+  <header class="top"><div><h1>Leads</h1><div class="sub">Mobile roles in Amman, the Gulf and remote · ${feed.fetched_at ? "last checked " + esc(feed.fetched_at) : "never checked"}</div></div><div class="spacer"></div>
+    <button class="btn primary" id="leads-refresh" ${feed.refreshing ? "disabled" : ""}>${feed.refreshing ? "Checking…" : "Check now"}</button></header>
+  ${leadNotice()}
+  <div class="chips" role="group" aria-label="Filter leads">
+    ${[["new", "New"], ["tracked", "In applications"], ["dismissed", "Dismissed"]].map(([k, l]) => `<button class="chip" data-lfilter="${k}" aria-pressed="${f === k}">${l} <b>${all.filter((x) => x.status === k).length}</b></button>`).join("")}
+    ${["Amman", "Remote", "Gulf"].map((r) => `<button class="chip" data-lregion="${r}" aria-pressed="${reg === r}">${r}</button>`).join("")}
+  </div>
+  <div class="replies">${shown.length ? shown.map(leadCard).join("") : `<div class="card empty">${feed.refreshing ? "Checking the job boards…" : "Nothing in this filter."}</div>`}</div>`;
+};
 views.overview = () => {
   const m = metrics();
   const nextApp = crm.applications.filter((a) => a.next_step && !["Rejected","Withdrawn"].includes(a.stage))[0];
@@ -554,10 +687,10 @@ function th(view, k, label, num) {
 views.applications = () => `
   <header class="top"><div><h1>Applications</h1><div class="sub">Formal applications and interview processes</div></div><div class="spacer"></div>
     <button class="btn primary" data-newapp>${ICON_PLUS}Add application</button></header>
-  <div class="tablewrap"><table><thead><tr><th>Company</th><th>Role</th><th>Stage</th><th>Next step</th><th>Applied</th><th>Channel</th></tr></thead><tbody>
+  <div class="tablewrap"><table><thead><tr><th>Company</th><th>Role</th><th>Stage</th><th>Next step</th><th>Follow up</th><th>Applied</th><th>Channel</th></tr></thead><tbody>
   ${crm.applications.map((a, i) => `<tr tabindex="0" data-app="${i}"><td class="lead"><b>${esc(a.company)}</b><span class="sub">${esc(a.location)}</span></td><td data-label="Role">${esc(a.role)}</td>
     <td data-label="Stage"><span class="badge ${/Offer/.test(a.stage) ? "b-ok" : /Rejected|Withdrawn/.test(a.stage) ? "b-bad" : /Interview|Screening|Final/.test(a.stage) ? "b-acc" : "b-info"}">${esc(a.stage)}</span></td>
-    <td data-label="Next step">${esc(a.next_step || "—")}</td><td data-label="Applied">${fmtDate(a.applied)}</td><td data-label="Channel">${esc(a.channel)}</td></tr>`).join("") || `<tr><td colspan="6" class="empty">No applications yet. Add the first one.</td></tr>`}
+    <td data-label="Next step">${esc(a.next_step || "—")}</td><td data-label="Follow up">${a.next_date ? `<span class="${!CLOSED_APP.includes(a.stage) && a.next_date < today() ? "overdue" : ""}">${fmtDate(a.next_date)}</span>` : "—"}</td><td data-label="Applied">${fmtDate(a.applied)}</td><td data-label="Channel">${esc(a.channel)}</td></tr>`).join("") || `<tr><td colspan="7" class="empty">No applications yet. Add the first one.</td></tr>`}
   </tbody></table></div>`;
 
 /* Activity */
@@ -650,7 +783,7 @@ function editPerson(idx) {
     ${isNew ? field("headline", "Headline", "") + field("linkedin_url", "LinkedIn URL", "", "url") : ""}
     <div class="row2">${selectField("stage", "Stage", stageOf(p), STAGES.map((s) => ({v: s.k, l: s.label})))}
       ${selectField("connection", "Connection", p.connection || "", [{v:"not sent", l:"Not sent"}, {v:"sent", l:"Pending"}, {v:"accepted", l:"Accepted"}, {v:"", l:"Unknown"}])}</div>
-    ${field("next_action", "Next action", p.next_action)}
+    <div class="row2">${field("next_action", "Next action", p.next_action)}${field("next_date", "Follow up on", p.next_date || "", "date")}</div>
     ${field("notes", "Notes", p.notes, "textarea")}
     ${isNew ? "" : `<div class="field"><label>Log a touch</label><div class="row2">
       ${`<select class="input" name="logtype"><option value="">Nothing</option>${Object.entries(TYPES).map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select>`}
@@ -658,27 +791,34 @@ function editPerson(idx) {
     <div class="field"><label>History</label>${hist.length ? `<ul class="timeline">${hist.map((i) => `<li><span class="d">${fmtDate(i.date)} · ${esc(TYPES[i.type] || i.type)}</span><br>${esc(i.detail)}${i.outcome ? " — " + esc(i.outcome) : ""}</li>`).join("")}</ul>` : `<div class="ctx">No logged touches.</div>`}</div>`}
   `, p.linkedin_url), (fd) => {
     if (isNew) { p.name = fd.get("name").trim(); p.headline = fd.get("headline"); p.linkedin_url = fd.get("linkedin_url"); crm.people.push(p); }
-    p.company = fd.get("company"); p.segment = fd.get("segment"); p.next_action = fd.get("next_action"); p.notes = fd.get("notes");
+    const prevDate = p.next_date || "", prevAction = p.next_action || "";
+    p.company = fd.get("company"); p.segment = fd.get("segment"); p.next_action = fd.get("next_action"); p.next_date = fd.get("next_date") || ""; p.notes = fd.get("notes");
     p.connection = fd.get("connection");
     const st = fd.get("stage"); if (st !== stageOf(p)) { p.status = STAGE[st].status; if (st === "requested") p.connection = "sent"; if (STAGE[st].i >= STAGE.connected.i && st !== "closed" && p.connection === "sent") p.connection = "accepted"; }
     const lt = fd.get("logtype");
-    if (lt) crm.interactions.push({id: uid("i"), date: today(), person: p.name, company: p.company, type: lt, detail: fd.get("logdetail") || TYPES[lt], outcome: "", verified: "yes"});
+    if (lt) { crm.interactions.push({id: uid("i"), date: today(), person: p.name, company: p.company, type: lt, detail: fd.get("logdetail") || TYPES[lt], outcome: "", verified: "yes"});
+      touchFollowUp(p, lt, today(), p.next_date !== prevDate, p.next_action !== prevAction); }
   });
 }
 function editApp(idx) {
-  const isNew = idx == null; const a = isNew ? {company:"", role:"", location:"", channel:"", contact:"", applied:today(), stage:"Applied", next_step:"", url:"", notes:""} : crm.applications[idx];
+  const isNew = idx == null; const a = isNew ? {company:"", role:"", location:"", channel:"", contact:"", applied:today(), stage:"Applied", next_step:"", next_date:"", url:"", notes:""} : crm.applications[idx];
   openDrawer(drawerShell(isNew ? "New application" : a.company, a.role, `
     <div class="row2">${field("company", "Company", a.company, "text", 'required list="companylist"')}${field("role", "Role", a.role, "text", "required")}</div>
     <datalist id="companylist">${crm.companies.map((c) => `<option value="${esc(c.company)}">`).join("")}</datalist>
     <div class="row2">${selectField("stage", "Stage", a.stage, APP_STAGES)}${field("applied", "Applied on", a.applied, "date")}</div>
-    ${field("next_step", "Next step", a.next_step)}
+    <div class="row2">${field("next_step", "Next step", a.next_step)}${field("next_date", "Follow up on", a.next_date || "", "date")}</div>
     <div class="row2">${field("location", "Location", a.location)}${field("channel", "Channel", a.channel)}</div>
     <div class="row2">${field("contact", "Contact", a.contact, "text", 'list="peoplelist"')}${field("url", "Job URL", a.url, "url")}</div>
     <datalist id="peoplelist">${crm.people.map((p) => `<option value="${esc(p.name)}">`).join("")}</datalist>
     ${field("notes", "Notes", a.notes, "textarea")}
     ${isNew ? "" : `<button class="btn sm" type="button" id="delapp" style="align-self:flex-start;color:var(--bad)">Delete application</button>`}`), (fd) => {
-    const prev = a.stage;
-    for (const k of ["company","role","stage","applied","next_step","location","channel","contact","url","notes"]) a[k] = fd.get(k);
+    const prev = a.stage, prevDate = a.next_date || "";
+    for (const k of ["company","role","stage","applied","next_step","next_date","location","channel","contact","url","notes"]) a[k] = fd.get(k) || "";
+    // Once applied, chase it a week later unless a date was picked by hand in this edit.
+    if (a.stage === "Applied" && (isNew || prev !== "Applied") && a.next_date === prevDate) {
+      a.applied ||= today(); a.next_date = addDays(a.applied, 7);
+      if (!a.next_step || /^(apply|ask .* then apply)/i.test(a.next_step)) a.next_step = a.contact ? `Follow up with ${a.contact} if no reply` : "Follow up if no reply";
+    }
     if (isNew) { crm.applications.push(a); crm.interactions.push({id: uid("i"), date: a.applied || today(), person: a.contact, company: a.company, type: "application", detail: `Applied: ${a.role}`, outcome: a.stage, verified: "yes"}); }
     else if (prev !== a.stage) crm.interactions.push({id: uid("i"), date: today(), person: a.contact, company: a.company, type: "application", detail: `${a.role}: ${prev} → ${a.stage}`, outcome: a.stage, verified: "yes"});
   });
@@ -698,7 +838,8 @@ function editAct(id) {
     if (isNew) { i.id = uid("i"); crm.interactions.push(i); }
     const p = crm.people.find((x) => x.name === i.person);
     if (p) { const map = {message:"messaged", reply:"replied", interview:"interviewing", connect:"requested", accepted:"connected", comment:"commented"}; const st = map[i.type];
-      if (st && STAGE[st].i > STAGE[stageOf(p)].i) { p.status = STAGE[st].status; if (st === "requested") p.connection = "sent"; if (st === "connected") p.connection = "accepted"; } }
+      if (st && STAGE[st].i > STAGE[stageOf(p)].i) { p.status = STAGE[st].status; if (st === "requested") p.connection = "sent"; if (st === "connected") p.connection = "accepted"; }
+      if (isNew) touchFollowUp(p, i.type, i.date); }
   });
   const del = $("#delact"); if (del) del.onclick = () => { if (window.confirm("Delete this log entry?")) { crm.interactions.splice(crm.interactions.indexOf(i), 1); closeDrawer(); save(); render(); } };
 }
@@ -722,7 +863,10 @@ function render() {
   const nr = $("#nav-replies"); nr.hidden = !m.awaiting; nr.textContent = m.awaiting;
   const nt = $("#nav-tasks"); const overdue = crm.tasks.filter((t) => !t.done && t.due && t.due <= today()).length; nt.hidden = !overdue; nt.textContent = overdue;
   $$(".navlink").forEach((a) => a.dataset.view === ui.view ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
-  const secondaryActive = ["applications", "companies", "tasks"].includes(ui.view);
+  const dueNow = dueItems().filter((i) => i.date <= today()).length, newLeads = leadRows().filter((l) => l.status === "new").length;
+  const ntd = $("#nav-today"); ntd.hidden = !dueNow; ntd.textContent = dueNow;
+  const nl = $("#nav-leads"); nl.hidden = !newLeads; nl.textContent = newLeads;
+  const secondaryActive = ["applications", "companies", "tasks", "activity", "overview"].includes(ui.view);
   $("#more-btn").classList.toggle("active", secondaryActive);
   const nm = $("#nav-more"); nm.hidden = !overdue; nm.textContent = overdue;
   closeMore();
@@ -733,8 +877,8 @@ function render() {
   if (focusQ) { const q = $("#q"); q && (q.focus(), q.setSelectionRange(caret, caret)); }
 }
 function route() {
-  const v = (location.hash || "#overview").slice(1);
-  const next = views[v] ? v : "overview";
+  const v = (location.hash || "#today").slice(1);
+  const next = views[v] ? v : "today";
   if (next !== ui.view) { ui.q = ""; ui.type = ""; }
   ui.view = next; render();
 }
@@ -773,6 +917,14 @@ main.addEventListener("click", (e) => {
   else if ("newperson" in d) editPerson(null);
   else if ("newapp" in d) editApp(null);
   else if ("newact" in d) editAct(null);
+  else if (d.snooze) { const o = dueTarget(d); if (o) { o[d.kind === "task" ? "due" : "next_date"] = addDays(today(), +d.snooze); save(); render(); } }
+  else if ("duedone" in d) { const o = dueTarget(d); if (o) { o.done = true; save(); render(); } }
+  else if ("dueopen" in d) { d.kind === "app" ? editApp(+d.ref) : editPerson(+d.ref); }
+  else if (d.lfilter) { ui.lfilter = d.lfilter; render(); }
+  else if (d.lregion) { ui.lregion = ui.lregion === d.lregion ? "" : d.lregion; render(); }
+  else if (d.leadtrack) trackLead(d.leadtrack);
+  else if (d.leadstatus) setLead(d.leadstatus, d.v);
+  else if (t.id === "leads-refresh") refreshLeads();
   else if (d.deltask) { if (window.confirm("Delete this task?")) { crm.tasks = crm.tasks.filter((x) => x.id !== d.deltask); save(); render(); } }
   else if (d.rfilter) { ui.rfilter = d.rfilter; render(); }
   else if (d.decide) { const cur = crm.reply_decisions[d.decide] || {}; crm.reply_decisions[d.decide] = {...cur, decision: cur.decision === d.v ? "" : d.v, at: today()}; emit("decide", {id: d.decide, decision: crm.reply_decisions[d.decide].decision}); save(); render(); }
@@ -780,7 +932,7 @@ main.addEventListener("click", (e) => {
     const r = replies.items.find((x) => x.id === d.logreply); if (!r) return;
     crm.interactions.push({id: uid("i"), date: r.date || today(), person: r.person, company: r.company || "", type: "reply", detail: `${r.channel}: ${(r.their_text || "").slice(0, 240)}`, outcome: "reply received", verified: "yes"});
     const p = crm.people.find((x) => x.name === r.person);
-    if (p && STAGE[stageOf(p)].i < STAGE.replied.i) { p.status = "replied"; p.next_action = p.next_action || "answer reply"; }
+    if (p && STAGE[stageOf(p)].i < STAGE.replied.i) { p.status = "replied"; touchFollowUp(p, "reply", today()); }
     crm.reply_decisions[r.id] = {...(crm.reply_decisions[r.id] || {}), logged: true, at: today()}; save(); render();
   }
   else if (t.id === "apply-conn") {
