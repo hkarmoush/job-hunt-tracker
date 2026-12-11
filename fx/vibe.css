@@ -39,6 +39,7 @@ html[data-vibe="on"] .btn:active,html[data-vibe="on"] .chip:active,html[data-vib
 .buddy-dock{position:fixed;right:18px;bottom:16px;z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:6px;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
 html[data-vibe="off"] .buddy-dock,html[data-vibe="off"] .disco-ball,html[data-vibe="off"] .disco-lights{display:none}
 .buddy-dock.tucked{transform:translateY(62%)}
+body:has(#drawer.open) .buddy-dock{display:none} /* never cover the drawer's Save button */
 .buddy-dock.tucked .buddy-pills,.buddy-dock.tucked .bubble{display:none}
 .buddy{border:0;background:transparent;padding:0;cursor:pointer;line-height:0;filter:drop-shadow(0 8px 14px rgba(0,0,0,.18))}
 .buddy:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:16px}

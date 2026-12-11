@@ -320,7 +320,7 @@ const TYPES = {follow:"Follow", comment:"Comment", connect:"Connection request",
 const TYPE_COLOR = {follow:"--c2", comment:"--c3", connect:"--c4", message:"--c1", accepted:"--c5", reply:"--c6", interview:"--c7", application:"--c4", note:"--c3"};
 const APP_STAGES = ["Saved", "Asked to apply", "Applied", "Screening", "Interview round 1", "Interview round 2", "Final round", "Offer", "Rejected", "Withdrawn"];
 
-let crm = null, replies = null, feed = {leads: []};
+let crm = null, crmRev = "", replies = null, feed = {leads: []};
 const CLOSED_APP = ["Rejected", "Withdrawn"];
 const ui = {view:"today", q:"", stage:"", segment:"", type:"", sort:{}, };
 
@@ -362,19 +362,30 @@ function save() {
   setSave("busy", "Saving…");
   saveTimer = setTimeout(async () => {
     try {
-      const r = await fetch("/api/crm", {method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(crm)});
+      const r = await fetch("/api/crm", {method:"PUT", headers:{"Content-Type":"application/json", "X-CRM-Rev": crmRev}, body:JSON.stringify(crm)});
       const j = await r.json();
+      if (r.status === 409) { await reloadCrm(); setSave("err", "Data changed outside this page. Reloaded it; redo your last change."); return; }
       if (!r.ok) throw new Error(j.error || r.status);
-      crm.meta = crm.meta || {}; crm.meta.updated = j.updated;
+      crm.meta = crm.meta || {}; crm.meta.updated = j.updated; crmRev = j.rev || "";
+      if (j.reload) await reloadCrm();  // the sync with ~/dev/job-hunt added something
       setSave("", "Saved " + j.updated.slice(11));
     } catch (e) { setSave("err", "Save failed: " + e.message); }
   }, 300);
 }
-async function load() {
-  const [a, b] = await Promise.all([fetch("/api/crm"), fetch("/api/replies")]);
-  crm = await a.json(); replies = await b.json();
+function prepCrm(data, rev) {
+  crm = data; crmRev = rev || "";
   crm.applications ||= []; crm.tasks ||= []; crm.reply_decisions ||= {};
   crm.interactions.forEach((i) => { i.id ||= uid("i"); });
+}
+async function reloadCrm() {
+  const a = await fetch("/api/crm");
+  prepCrm(await a.json(), a.headers.get("X-CRM-Rev"));
+  snap = snapshot();
+  render();
+}
+async function load() {
+  const [a, b] = await Promise.all([fetch("/api/crm"), fetch("/api/replies")]);
+  prepCrm(await a.json(), a.headers.get("X-CRM-Rev")); replies = await b.json();
   setSave("", "Data " + (crm.meta?.updated || "loaded"));
   await loadFeed();
   snap = snapshot();
@@ -458,7 +469,7 @@ function leadCard(l) {
       ${l.known.length ? `<div class="ctx"><b>You know:</b> ${l.known.slice(0, 4).map((p) => esc(p.name) + (p.connection === "accepted" ? " (connected)" : "")).join(", ")}</div>` : ""}
     </div>
     <div class="ractions">
-      ${l.status === "new" ? `<button class="btn sm primary" data-leadtrack="${esc(l.id)}">Track</button><button class="btn sm" data-leadstatus="${esc(l.id)}" data-v="dismissed">Dismiss</button>`
+      ${l.status === "new" ? `<button class="btn sm primary" data-leadtrack="${esc(l.id)}">Track</button><button class="btn sm" data-leadstatus="${esc(l.id)}" data-v="dismissed">Dismiss</button><button class="btn sm" data-copyapply="${esc(l.url || l.company)}" title="Copy the command that builds an apply kit">Apply kit</button>`
         : l.status === "dismissed" ? `<button class="btn sm" data-leadstatus="${esc(l.id)}" data-v="new">Restore</button>` : `<span class="badge b-ok">In applications</span>`}
       ${url ? `<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">${ICON_EXT}Open posting</a>` : ""}
     </div></article>`;
@@ -689,7 +700,7 @@ views.applications = () => `
     <button class="btn primary" data-newapp>${ICON_PLUS}Add application</button></header>
   <div class="tablewrap"><table><thead><tr><th>Company</th><th>Role</th><th>Stage</th><th>Next step</th><th>Follow up</th><th>Applied</th><th>Channel</th></tr></thead><tbody>
   ${crm.applications.map((a, i) => `<tr tabindex="0" data-app="${i}"><td class="lead"><b>${esc(a.company)}</b><span class="sub">${esc(a.location)}</span></td><td data-label="Role">${esc(a.role)}</td>
-    <td data-label="Stage"><span class="badge ${/Offer/.test(a.stage) ? "b-ok" : /Rejected|Withdrawn/.test(a.stage) ? "b-bad" : /Interview|Screening|Final/.test(a.stage) ? "b-acc" : "b-info"}">${esc(a.stage)}</span></td>
+    <td data-label="Stage"><span class="badge ${/Offer/.test(a.stage) ? "b-ok" : /Rejected|Withdrawn/.test(a.stage) ? "b-bad" : /Interview|Screening|Final/.test(a.stage) ? "b-acc" : "b-info"}">${esc(a.stage)}</span>${(a.interviews || []).length ? `<span class="sub">${a.interviews.length} interview${a.interviews.length > 1 ? "s" : ""} logged</span>` : ""}</td>
     <td data-label="Next step">${esc(a.next_step || "—")}</td><td data-label="Follow up">${a.next_date ? `<span class="${!CLOSED_APP.includes(a.stage) && a.next_date < today() ? "overdue" : ""}">${fmtDate(a.next_date)}</span>` : "—"}</td><td data-label="Applied">${fmtDate(a.applied)}</td><td data-label="Channel">${esc(a.channel)}</td></tr>`).join("") || `<tr><td colspan="7" class="empty">No applications yet. Add the first one.</td></tr>`}
   </tbody></table></div>`;
 
@@ -800,6 +811,10 @@ function editPerson(idx) {
       touchFollowUp(p, lt, today(), p.next_date !== prevDate, p.next_action !== prevAction); }
   });
 }
+function copyApply(target) {
+  const cmd = `/mine-apply ${target}`;
+  navigator.clipboard.writeText(cmd).then(() => setSave("", "Copied: " + cmd), () => window.prompt("Copy this into Claude Code:", cmd));
+}
 function editApp(idx) {
   const isNew = idx == null; const a = isNew ? {company:"", role:"", location:"", channel:"", contact:"", applied:today(), stage:"Applied", next_step:"", next_date:"", url:"", notes:""} : crm.applications[idx];
   openDrawer(drawerShell(isNew ? "New application" : a.company, a.role, `
@@ -811,9 +826,24 @@ function editApp(idx) {
     <div class="row2">${field("contact", "Contact", a.contact, "text", 'list="peoplelist"')}${field("url", "Job URL", a.url, "url")}</div>
     <datalist id="peoplelist">${crm.people.map((p) => `<option value="${esc(p.name)}">`).join("")}</datalist>
     ${field("notes", "Notes", a.notes, "textarea")}
+    ${isNew ? "" : `<fieldset style="border:1px solid var(--line, #ddd);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px"><legend>Interviews</legend>
+      ${(a.interviews || []).slice().sort((x, y) => (x.date < y.date ? 1 : -1)).map((v) => `<div class="sub"><b>${fmtDate(v.date)} · ${esc(v.round || "Interview")}</b>${v.with ? " with " + esc(v.with) : ""}${v.outcome ? " · " + esc(v.outcome) : ""}${v.questions ? `<br>Asked: ${esc(v.questions)}` : ""}${v.notes ? `<br>${esc(v.notes)}` : ""}</div>`).join("") || `<div class="sub">None logged yet.</div>`}
+      <div class="row2">${field("iv_date", "Add one: date", "", "date")}${field("iv_round", "Round", "", "text", 'list="roundlist" placeholder="Screening, Technical, Final"')}</div>
+      <datalist id="roundlist">${["Screening", "Technical", "Hiring manager", "Final", "Offer call"].map((r) => `<option value="${r}">`).join("")}</datalist>
+      <div class="row2">${field("iv_with", "With", "")}${selectField("iv_outcome", "Outcome", "Waiting", ["Waiting", "Passed", "Rejected", "Offer"])}</div>
+      ${field("iv_questions", "Questions they asked", "", "textarea")}${field("iv_notes", "How it went", "", "textarea")}</fieldset>
+    <button class="btn sm" type="button" id="copyapply" style="align-self:flex-start">Copy /mine-apply command</button>`}
     ${isNew ? "" : `<button class="btn sm" type="button" id="delapp" style="align-self:flex-start;color:var(--bad)">Delete application</button>`}`), (fd) => {
     const prev = a.stage, prevDate = a.next_date || "";
     for (const k of ["company","role","stage","applied","next_step","next_date","location","channel","contact","url","notes"]) a[k] = fd.get(k) || "";
+    if (fd.get("iv_date")) {
+      const v = {date: fd.get("iv_date"), round: fd.get("iv_round") || "", with: fd.get("iv_with") || "", outcome: fd.get("iv_outcome") || "Waiting", questions: fd.get("iv_questions") || "", notes: fd.get("iv_notes") || ""};
+      (a.interviews ||= []).push(v);
+      // Same rule as `leads.py interview`: an interview moves the stage forward, never back.
+      const want = v.outcome === "Rejected" ? "Rejected" : v.outcome === "Offer" ? "Offer" : (a.interviews.length >= 2 || v.outcome === "Passed") ? "Interview round 2" : "Interview round 1";
+      if (want === "Rejected" || APP_STAGES.indexOf(want) > APP_STAGES.indexOf(a.stage)) a.stage = want;
+      crm.interactions.push({id: uid("i"), date: v.date, person: v.with || a.contact, company: a.company, type: "interview", detail: `${a.role}: ${v.round || "interview"}${v.notes ? " · " + v.notes.slice(0, 160) : ""}`, outcome: v.outcome, verified: "yes"});
+    }
     // Once applied, chase it a week later unless a date was picked by hand in this edit.
     if (a.stage === "Applied" && (isNew || prev !== "Applied") && a.next_date === prevDate) {
       a.applied ||= today(); a.next_date = addDays(a.applied, 7);
@@ -822,6 +852,7 @@ function editApp(idx) {
     if (isNew) { crm.applications.push(a); crm.interactions.push({id: uid("i"), date: a.applied || today(), person: a.contact, company: a.company, type: "application", detail: `Applied: ${a.role}`, outcome: a.stage, verified: "yes"}); }
     else if (prev !== a.stage) crm.interactions.push({id: uid("i"), date: today(), person: a.contact, company: a.company, type: "application", detail: `${a.role}: ${prev} → ${a.stage}`, outcome: a.stage, verified: "yes"});
   });
+  const cp = $("#copyapply"); if (cp) cp.onclick = () => copyApply(a.url || a.company);
   const del = $("#delapp"); if (del) del.onclick = () => { if (window.confirm(`Delete the ${a.company} application?`)) { crm.applications.splice(idx, 1); closeDrawer(); save(); render(); } };
 }
 function editAct(id) {
@@ -923,6 +954,7 @@ main.addEventListener("click", (e) => {
   else if (d.lfilter) { ui.lfilter = d.lfilter; render(); }
   else if (d.lregion) { ui.lregion = ui.lregion === d.lregion ? "" : d.lregion; render(); }
   else if (d.leadtrack) trackLead(d.leadtrack);
+  else if (d.copyapply) copyApply(d.copyapply);
   else if (d.leadstatus) setLead(d.leadstatus, d.v);
   else if (t.id === "leads-refresh") refreshLeads();
   else if (d.deltask) { if (window.confirm("Delete this task?")) { crm.tasks = crm.tasks.filter((x) => x.id !== d.deltask); save(); render(); } }
